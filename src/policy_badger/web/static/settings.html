@@ -3,115 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Settings — Policy Badger - Raymond</title>
+  <title>Settings — Policy Badger · Raymond Global</title>
   <link rel="stylesheet" href="/assets/css/badger.css" />
   <script defer src="/assets/js/badger.js"></script>
   <style>
-    /* Settings-specific layout: two working columns + a settings rail. */
-    .settings-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 292px;
-      gap: 18px;
-      align-items: start;
-    }
-    .col-card {
-      display: flex;
-      flex-direction: column;
-      min-height: 430px;
-    }
-    .prompt-list { display: flex; flex-direction: column; gap: 10px; }
-    .prompt-item {
-      position: relative;
-      padding: 14px 40px 14px 15px;
-      border-radius: var(--r-md);
-      background: var(--paper-2);
-      border: 1px solid var(--line);
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--ink-2);
-      transition: border-color .15s ease, background .15s ease;
-    }
-    .prompt-item:hover { border-color: var(--line-2); background: var(--paper-3); }
-    .prompt-item .kill {
-      position: absolute;
-      top: 9px;
-      right: 9px;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      color: var(--ink-faint);
-      opacity: 0;
-      transition: opacity .14s ease, background .14s ease, color .14s ease;
-    }
-    .prompt-item:hover .kill { opacity: 1; }
-    .prompt-item .kill:hover { background: var(--danger-soft); color: var(--danger); }
-
-    .rail-card { padding: 20px; position: sticky; top: 0; }
-    .rail-field { margin-bottom: 18px; }
-    .rail-field:last-child { margin-bottom: 0; }
-    .rail-field > .field-label { display: flex; align-items: center; justify-content: space-between; }
-    .rail-field .val { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .select-mark {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .select-mark .glyph {
-      position: absolute;
-      left: 12px;
-      display: grid;
-      place-items: center;
-      color: var(--violet);
-      pointer-events: none;
-    }
-    .select-mark .select { padding-left: 36px; }
-
-    .account-row {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 13px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .account-row:last-child { border-bottom: none; }
-    .account-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--violet-soft);
-      color: var(--violet);
-      display: grid;
-      place-items: center;
-      font-weight: 600;
-      font-size: 14px;
-      flex: 0 0 auto;
-    }
-    .toggle-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .toggle-row:last-child { border-bottom: none; }
-    .toggle-row .t-name { font-size: 13.5px; font-weight: 500; color: var(--ink); }
-    .toggle-row .t-desc { font-size: 12px; color: var(--ink-faint); margin-top: 2px; line-height: 1.5; }
-
-    @media (max-width: 1180px) {
-      .settings-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .rail-card { grid-column: 1 / -1; position: static; }
-    }
-    @media (max-width: 820px) {
-      .settings-grid { grid-template-columns: 1fr; }
-      .col-card { min-height: 0; }
-    }
+    .settings-page .topbar h1 { margin: 0; }
+    .settings-page .card-title { margin: 0; }
+    .settings-page .identity-row { flex-wrap: wrap; }
+    .settings-page .identity-brand { display: flex; flex-direction: column; gap: 8px; }
   </style>
 </head>
-<body>
+<body class="settings-page">
 
 <div class="app">
   <div id="rail-host"></div>
@@ -120,8 +22,8 @@
 
     <header class="topbar">
       <div class="row">
-        <button class="icon-btn on-light rail-toggle" id="rail-toggle" aria-label="Open navigation"></button>
-        <div class="wordmark">Policy Badger<span class="sub">Raymond</span></div>
+        <button class="icon-btn on-light rail-toggle" id="rail-toggle" type="button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"></button>
+        <h1>Settings</h1>
       </div>
       <div class="topbar-actions">
         <span class="badge violet" id="role-badge" hidden></span>
@@ -137,24 +39,21 @@
 
         <!-- Identity strip -->
         <div class="card">
-          <div class="row-between">
-            <div class="row">
-              <span style="color:var(--violet)" id="head-mark"></span>
-              <div>
-                <div class="card-title" style="font-size:17px;">Policy Badger</div>
-                <div class="card-sub">Tune how the assistant answers for your account.</div>
-              </div>
+          <div class="row-between identity-row">
+            <div class="identity-brand">
+              <span id="head-mark"></span>
+              <div class="card-sub">Tune how the assistant answers for your account.</div>
             </div>
-            <span class="badge neutral" id="dirty-hint">All changes saved</span>
+            <span class="badge neutral" id="dirty-hint" role="status" aria-live="polite">All changes saved</span>
           </div>
         </div>
 
         <div class="settings-grid">
 
-          <!-- ── Saved questions ─────────────────────────────────────── -->
-          <section class="card col-card">
+          <!-- Saved questions -->
+          <section class="card col-card" aria-labelledby="t-prompts">
             <div class="card-head">
-              <div class="card-title" id="t-prompts">Saved questions</div>
+              <h2 class="card-title" id="t-prompts">Saved questions</h2>
               <button class="btn btn-sm btn-ghost" id="add-prompt">Add question</button>
             </div>
             <p class="tiny faint mb-16" style="margin-top:-8px;">
@@ -163,10 +62,10 @@
             <div class="prompt-list" id="prompt-list"></div>
           </section>
 
-          <!-- ── Answer style ────────────────────────────────────────── -->
-          <section class="card col-card">
+          <!-- Answer style -->
+          <section class="card col-card" aria-labelledby="t-style">
             <div class="card-head">
-              <div class="card-title" id="t-style">Answer style</div>
+              <h2 class="card-title" id="t-style">Answer style</h2>
               <span class="tiny faint" id="style-count"></span>
             </div>
             <p class="tiny faint mb-16" style="margin-top:-8px;">
@@ -198,8 +97,8 @@
             </div>
           </section>
 
-          <!-- ── Settings rail ───────────────────────────────────────── -->
-          <aside class="card rail-card">
+          <!-- Settings rail -->
+          <aside class="card rail-card" aria-label="Response preferences and account">
             <div class="rail-field">
               <label class="field-label" for="s-preset">Preset</label>
               <div class="select-mark">
@@ -276,7 +175,7 @@
   </main>
 </div>
 
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
@@ -339,7 +238,7 @@
     hint.className = "badge neutral";
   }
 
-  /* ── Saved questions ──────────────────────────────────────────────────── */
+  // Saved questions.
   function renderPrompts() {
     var host = Badger.el("prompt-list");
     if (!state.prompts.length) {
@@ -375,7 +274,7 @@
     markDirty();
   }
 
-  /* ── Style chips ──────────────────────────────────────────────────────── */
+  // Style chips.
   function renderStyles() {
     var host = Badger.el("style-chips");
     host.innerHTML = ALL_STYLES.map(function (s) {
@@ -397,7 +296,7 @@
     Badger.el("style-count").textContent = state.styles.length + " selected";
   }
 
-  /* ── Toggles ──────────────────────────────────────────────────────────── */
+  // Toggles.
   function bindToggles() {
     document.querySelectorAll("[data-toggle]").forEach(function (t) {
       var key = t.getAttribute("data-toggle");
@@ -412,7 +311,7 @@
     });
   }
 
-  /* ── Rail controls ────────────────────────────────────────────────────── */
+  // Rail controls.
   var LENGTHS = ["Short", "Medium", "Thorough"];
 
   function bindSelect(id, key) {
@@ -466,7 +365,7 @@
     e.returnValue = "";
   });
 
-  /* ── Boot ─────────────────────────────────────────────────────────────── */
+  // Boot.
   function initials(name) {
     var parts = String(name || "").split(/[.\s_-]+/).filter(Boolean);
     if (!parts.length) return "?";
@@ -474,7 +373,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", async function () {
-    Badger.el("head-mark").innerHTML = Badger.mark(28);
+    Badger.el("head-mark").innerHTML = Badger.lockup(28);
     Badger.el("save-icon").innerHTML = Badger.Icons.check(15);
     Badger.el("glyph-preset").innerHTML = Badger.Icons.sparkle(15);
     Badger.el("glyph-key").innerHTML = Badger.Icons.key(15);
@@ -486,19 +385,12 @@
     Badger.el("rail-host").outerHTML = Badger.renderRail({
       active: "settings",
       user: user,
-      folders: [
-        { label: "Time & Attendance", spine: "var(--mint)" },
-        { label: "Expenses & Travel", spine: "var(--amber)" },
-        { label: "HR & Conduct", spine: "var(--rose)" }
-      ],
-      threads: []
+      footer: "Answers come only from your company’s published policies."
     });
     Badger.bindRail();
 
     var newChat = Badger.el("new-chat-btn");
     if (newChat) newChat.addEventListener("click", function () { window.location.href = "/"; });
-    var search = Badger.el("rail-search-btn");
-    if (search) search.addEventListener("click", function () { window.location.href = "/"; });
 
     if (user) {
       Badger.el("acct-name").textContent = user.username || "Signed in";

@@ -52,23 +52,36 @@
     menu: function (s) { return svg('<line x1="3.5" y1="7" x2="20.5" y2="7"/><line x1="3.5" y1="12" x2="20.5" y2="12"/><line x1="3.5" y1="17" x2="20.5" y2="17"/>', s); },
     trash: function (s) { return svg('<polyline points="3.5 6.4 20.5 6.4"/><path d="M18.4 6.4v13.2a1.9 1.9 0 0 1-1.9 1.9H7.5a1.9 1.9 0 0 1-1.9-1.9V6.4"/><path d="M8.6 6.4V4.5a1.9 1.9 0 0 1 1.9-1.9h3a1.9 1.9 0 0 1 1.9 1.9v1.9"/>', s); },
     edit: function (s) { return svg('<path d="M17 3.4a2.4 2.4 0 0 1 3.4 3.4L7.6 19.6l-4.5 1.1 1.1-4.5z"/>', s); },
+    bookmark: function (s) { return svg('<path d="M6 3.5h12v17l-6-4-6 4z"/>', s); },
+    share: function (s) { return svg('<path d="M12 15V3.5"/><polyline points="7.5 8 12 3.5 16.5 8"/><path d="M5 12v8h14v-8"/>', s); },
+    send: function (s) { return svg('<line x1="12" y1="20" x2="12" y2="4"/><polyline points="5 11 12 4 19 11"/>', s); },
+    arrowLeft: function (s) { return svg('<line x1="20" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/>', s); },
+    retry: function (s) { return Icons.refresh(s); },
     clock: function (s) { return svg('<circle cx="12" cy="12" r="9.4"/><polyline points="12 6.6 12 12 15.6 13.8"/>', s); }
   };
 
-  /* The badger mark — a seven-dot cluster, echoing the reference design.
-     Rendered in currentColor so it works on both the dark rail and light card. */
+  /* ── Raymond Global lockup ─────────────────────────────────────────────── */
+  var markSequence = 0;
   function mark(size, color) {
-    var s = size || 26;
-    var c = color || "currentColor";
-    var r = 2.55;
-    var pts = [
-      [12, 12], [12, 6.4], [16.85, 9.2], [16.85, 14.8],
-      [12, 17.6], [7.15, 14.8], [7.15, 9.2]
-    ];
-    var circles = pts.map(function (p, i) {
-      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === 0 ? r * 0.86 : r) + '"/>';
-    }).join("");
-    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '">' + circles + "</svg>";
+    var s = escHtml(size || 26);
+    var id = "rg-" + (++markSequence);
+    var fill = color == null ? "url(#" + id + ")" : escHtml(color);
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" role="img" aria-label="Raymond Global">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#8CF06B"/><stop offset="1" stop-color="#3FBF5A"/>' +
+      '</linearGradient></defs>' +
+      '<rect x="0.5" y="0.5" width="31" height="31" rx="9.5" fill="' + fill + '"/>' +
+      '<ellipse cx="16" cy="16" rx="14.2" ry="6.4" transform="rotate(-30 16 16)" ' +
+      'fill="none" stroke="#07130A" stroke-opacity=".38" stroke-width="1.6"/>' +
+      '<path fill-rule="evenodd" fill="#07130A" ' +
+      'd="M9.6 7.8h8.6a5.05 5.05 0 0 1 1.5 9.88l4.9 6.52h-4.35l-4.55-6.1h-2.5v6.1H9.6zM13.2 10.9v3.9h4.9a1.95 1.95 0 0 0 0-3.9z"/>' +
+      '</svg>';
+  }
+
+  function lockup(size) {
+    return '<span class="lockup">' + mark(size || 28) +
+      '<span><span class="lockup-name">Raymond Global</span>' +
+      '<span class="lockup-sub">POLICY BADGER</span></span></span>';
   }
 
   /* ── Helpers ────────────────────────────────────────────────────────────── */
@@ -134,124 +147,141 @@
   });
 
   /* ── Rail ───────────────────────────────────────────────────────────────
-     One definition of the sidebar, used by every page, so navigation and
-     styling never drift between screens.
-
-     opts.active   — "home" | "chats" | "studio" | "users" | "settings"
-     opts.user     — { username, role } or null
-     opts.folders  — [{ label, spine, href }]
-     opts.threads  — [{ label, group, href, active }]
-     opts.footer   — small print under the panel                            */
-  function renderRail(opts) {
-    opts = opts || {};
-    var active = opts.active || "";
-    var user = opts.user || null;
-    var role = user && user.role ? user.role : null;
+     active — "home" | "studio" | "users" | "settings" | "logout"
+     user   — { username, role } or null; footer — small print                */
+  function renderRail({ active = "", user = null, footer } = {}) {
+    var role = user && user.role;
     var isAdmin = role === "super_admin" || role === "manager_admin";
-
     var nav = [
-      { key: "home", label: "Home", icon: Icons.home, href: "/" },
-      { key: "chats", label: "Chats", icon: Icons.chat, href: "/#chats" }
+      { key: "home", label: "Ask Policy Badger", icon: Icons.chat, href: "/" }
     ];
     if (isAdmin) {
       nav.push({ key: "studio", label: "Policy Studio", icon: Icons.layers, href: "/admin#studio" });
       nav.push({ key: "users", label: "Team Access", icon: Icons.users, href: "/admin#users" });
     }
     nav.push({ key: "settings", label: "Settings", icon: Icons.settings, href: "/settings" });
-
+    nav.push({ key: "logout", label: "Log Out", icon: Icons.logout, href: "/logout" });
     var navHtml = nav.map(function (n) {
-      return '<a class="rail-item' + (active === n.key ? " active" : "") + '" href="' + n.href + '">' +
-             n.icon(17) + "<span>" + escHtml(n.label) + "</span></a>";
+      return '<a class="rail-item' + (active === n.key ? " active" : "") + '" href="' + n.href + '"' +
+        (active === n.key ? ' aria-current="page"' : '') + '>' +
+        '<span aria-hidden="true">' + n.icon(18) + '</span><span>' + escHtml(n.label) + '</span></a>';
     }).join("");
+    var username = String(user && user.username || "");
+    var parts = username.trim().split(/[\s._@-]+/).filter(Boolean);
+    var initials = parts.length > 1
+      ? (Array.from(parts[0])[0] + Array.from(parts[1])[0]).toUpperCase()
+      : Array.from(parts[0] || "?").slice(0, 2).join("").toUpperCase();
+    var userHtml = user ? '<div class="rail-user">' +
+      '<span class="rail-user-avatar" aria-hidden="true">' + escHtml(initials) + '</span>' +
+      '<span class="grow"><span class="rail-user-name">' + escHtml(username) + '</span>' +
+      '<span class="rail-user-role">' + escHtml(roleLabel(role)) + '</span></span></div>' : '';
 
-    var folders = opts.folders || [];
-    var foldersHtml = folders.map(function (f) {
-      return '<a class="rail-folder" href="' + (f.href || "#") + '" style="--spine:' + (f.spine || "var(--mint)") + '">' +
-             Icons.folder(15) +
-             '<span class="row-label">' + escHtml(f.label) + "</span>" +
-             '<span class="row-more" role="button" aria-label="More">' + Icons.dotsH(14) + "</span>" +
-             "</a>";
-    }).join("");
-
-    var threads = opts.threads || [];
-    var threadsHtml = "";
-    var lastGroup = null;
-    threads.forEach(function (t) {
-      if (t.group && t.group !== lastGroup) {
-        threadsHtml += '<div class="rail-date">' + escHtml(t.group) + "</div>";
-        lastGroup = t.group;
-      }
-      threadsHtml +=
-        '<button class="rail-thread' + (t.active ? " active" : "") + '" data-thread="' + escHtml(t.id || "") + '">' +
-        Icons.chat(15) +
-        '<span class="row-label">' + escHtml(t.label) + "</span>" +
-        '<span class="row-more" role="button" aria-label="More">' + Icons.dotsH(14) + "</span>" +
-        "</button>";
-    });
-
-    return '' +
-      '<aside class="rail" id="rail">' +
-        '<div class="rail-head">' +
-          '<span class="rail-mark" style="color:var(--on-dark)">' + mark(27) + "</span>" +
-          '<button class="icon-btn" id="rail-menu" aria-label="Rail menu">' + Icons.dotsH(17) + "</button>" +
-        "</div>" +
-
-        '<div class="rail-panel">' +
-          '<button class="rail-item boxed" id="new-chat-btn">' + Icons.plus(17) + "<span>New Chat</span></button>" +
-          '<button class="rail-item boxed" id="rail-search-btn">' + Icons.search(17) + "<span>Search</span></button>" +
-
-          '<div class="rail-divider"></div>' +
-          navHtml +
-
-          (folders.length
-            ? '<div class="rail-group" data-group="folders">' +
-                '<span class="caret">' + Icons.caret(14) + "</span>" +
-                '<span class="grp-label">Policy Areas</span>' +
-                '<span class="grp-actions">' +
-                  '<span class="grp-btn">' + Icons.plus(13) + "</span>" +
-                  '<span class="grp-btn">' + Icons.dots(13) + "</span>" +
-                "</span>" +
-              "</div>" +
-              '<div class="rail-collapse" data-for="folders">' + foldersHtml + "</div>"
-            : "") +
-
-          '<div class="rail-group" data-group="threads">' +
-            '<span class="caret">' + Icons.caret(14) + "</span>" +
-            '<span class="grp-label">Chats</span>' +
-            '<span class="grp-actions">' +
-              '<span class="grp-btn">' + Icons.plus(13) + "</span>" +
-              '<span class="grp-btn">' + Icons.dots(13) + "</span>" +
-            "</span>" +
-          "</div>" +
-          '<div class="rail-list scroll-y rail-collapse" data-for="threads" id="rail-threads">' +
-            (threadsHtml || '<div class="rail-date">No conversations yet</div>') +
-          "</div>" +
-
-          '<div class="rail-foot">' + escHtml(opts.footer || "Answers come from your company's published policies. Confirm critical decisions with HR.") + "</div>" +
-        "</div>" +
-      "</aside>";
+    return '<aside class="rail" id="rail" aria-label="Main navigation" tabindex="-1">' +
+      '<div class="rail-head">' + lockup(28) +
+        '<button type="button" class="icon-btn" id="rail-menu" title="Settings" aria-label="Settings">' +
+        Icons.settings(18) + '</button></div>' +
+      '<div class="rail-panel">' +
+        '<div class="rail-section-label">Workspace</div>' +
+        '<nav class="rail-nav" aria-label="Workspace">' + navHtml + '</nav>' +
+        '<div class="rail-foot">' + escHtml(footer == null
+          ? "Answers come from your company's published policies. Confirm critical decisions with HR." : footer) + '</div>' +
+        userHtml +
+        '<button type="button" class="rail-cta" id="new-chat-btn"><span>New Question</span>' +
+        '<span class="rail-cta-badge" aria-hidden="true">' + Icons.plus(18) + '</span></button>' +
+      '</div></aside><div class="rail-scrim" aria-hidden="true"></div>';
   }
 
-  /* Wire the collapsible groups and the mobile rail toggle. Call once after
-     the rail markup is in the DOM. */
+  /* Rebinding releases the previous rail's listeners and inert state. */
+  var railCleanup = null;
   function bindRail() {
-    document.querySelectorAll(".rail-group").forEach(function (g) {
-      g.addEventListener("click", function (e) {
-        if (e.target.closest(".grp-actions")) return;
-        var key = g.getAttribute("data-group");
-        var body = document.querySelector('.rail-collapse[data-for="' + key + '"]');
-        g.classList.toggle("collapsed");
-        if (body) body.classList.toggle("hidden");
-      });
-    });
-
+    if (railCleanup) railCleanup();
+    var rail = el("rail");
+    if (!rail) return;
     var toggle = el("rail-toggle");
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        var r = el("rail");
-        if (r) r.classList.toggle("open");
-      });
+    var menu = el("rail-menu");
+    var scrim = rail.nextElementSibling;
+    if (!scrim || !scrim.classList.contains("rail-scrim")) scrim = null;
+    var canvas = document.querySelector(".canvas");
+    var mobile = global.matchMedia("(max-width: 820px)");
+    var previousFocus = null;
+    var canvasInert = canvas ? canvas.inert : false;
+    var opened = false;
+    var listeners = [];
+    function on(target, type, handler) {
+      if (!target) return;
+      target.addEventListener(type, handler);
+      listeners.push(function () { target.removeEventListener(type, handler); });
     }
+    function controls() {
+      return Array.from(rail.querySelectorAll('a[href], button, input, select, textarea, [tabindex]'))
+        .filter(function (node) {
+          return node.tabIndex >= 0 && !node.disabled && node.getClientRects().length;
+        });
+    }
+    function sync() {
+      var open = mobile.matches && rail.classList.contains("open");
+      if (open && !opened) previousFocus = document.activeElement;
+      rail.inert = mobile.matches && !open;
+      if (canvas) canvas.inert = open || canvasInert;
+      if (toggle) {
+        toggle.setAttribute("aria-controls", "rail");
+        toggle.setAttribute("aria-expanded", String(open));
+      }
+      if (menu) {
+        menu.setAttribute("aria-label", open ? "Close navigation" : "Settings");
+        menu.setAttribute("title", open ? "Close navigation" : "Settings");
+      }
+      if (open && !opened) {
+        (controls()[0] || rail).focus();
+      } else if (!open && opened && rail.contains(document.activeElement) && mobile.matches) {
+        var target = previousFocus && previousFocus.isConnected ? previousFocus : toggle;
+        if (target) target.focus();
+      }
+      opened = open;
+    }
+    function close() { rail.classList.remove("open"); sync(); }
+    on(toggle, "click", function () { rail.classList.toggle("open"); sync(); });
+    on(menu, "click", function () {
+      if (mobile.matches && opened) close();
+      else global.location.href = "/settings";
+    });
+    on(scrim, "click", close);
+    on(rail, "click", function (event) {
+      if (event.target.closest("a[href]")) close();
+    });
+    on(document, "keydown", function (event) {
+      if (!opened || event.defaultPrevented) return;
+      if (event.key === "Escape") { event.preventDefault(); close(); }
+      if (event.key === "Tab") {
+        var items = controls();
+        var first = items[0] || rail;
+        var last = items[items.length - 1] || rail;
+        if (!rail.contains(document.activeElement) || document.activeElement === rail ||
+            (event.shiftKey && document.activeElement === first) ||
+            (!event.shiftKey && document.activeElement === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    });
+    function resize() { if (!mobile.matches) rail.classList.remove("open"); sync(); }
+    if (mobile.addEventListener) on(mobile, "change", resize);
+    else {
+      mobile.addListener(resize);
+      listeners.push(function () { mobile.removeListener(resize); });
+    }
+    var observer = new MutationObserver(sync);
+    observer.observe(rail, { attributes: true, attributeFilter: ["class"] });
+    sync();
+    railCleanup = function () {
+      observer.disconnect();
+      close();
+      listeners.forEach(function (remove) { remove(); });
+      rail.inert = false;
+      if (canvas) canvas.inert = canvasInert;
+      if (!rail.isConnected && scrim) scrim.remove();
+      railCleanup = null;
+    };
   }
 
   /* ── Session ────────────────────────────────────────────────────────────── */
@@ -289,6 +319,7 @@
   global.Badger = {
     Icons: Icons,
     mark: mark,
+    lockup: lockup,
     svg: svg,
     escHtml: escHtml,
     el: el,

@@ -3,123 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Portal — Policy Badger - Raymond</title>
+  <title>Policy Studio — Raymond Global · Policy Badger</title>
   <link rel="stylesheet" href="/assets/css/badger.css">
   <script defer src="/assets/js/badger.js"></script>
+  <style>
+    .admin-app .topbar { padding-bottom: 16px; }
+    .admin-app .studio-heading { margin: 0; font-size: clamp(24px, 3vw, 36px); }
+    .admin-app #admin-sheet, .admin-app #admin-ui { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .admin-app #admin-sheet { padding: 0 30px; overflow: hidden; }
+    .admin-app .tabs { flex-shrink: 0; margin-bottom: 16px; }
+    .admin-app #tab-studio.active { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .admin-app .studio-frame { display: flex; flex: 1; flex-direction: column; min-height: 0; width: 100%; max-width: 1060px; margin: 0 auto; }
+    .admin-app .timeline-wrap { position: sticky; top: 0; z-index: 4; flex-shrink: 0; }
+    .admin-app .agent-timeline { margin-bottom: 0; }
+    .admin-app .step-status { margin: 6px 0 10px; color: var(--on-2); font-size: 12px; text-align: center; }
+    .admin-app .agent-state { font-size: 10px; line-height: 1; }
+    .admin-app .conversation { flex: 1; min-height: 0; overflow-x: hidden; padding: 4px 4px 12px; scroll-padding: 12px; }
+    .admin-app .turn-head .turn-label { flex: 1; min-width: 0; }
+    .admin-app .turn-head:disabled { cursor: default; }
+    .admin-app .turn-body > :first-child { margin-top: 0; }
+    .admin-app .exchange { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .admin-app .exchange .table-scroll { max-height: none; }
+    .admin-app .admin-fields { min-width: 0; }
+    .admin-app .admin-fields textarea { min-height: 64px; resize: vertical; }
+    .admin-app .admin-fields input[readonly], .admin-app .admin-fields textarea[readonly] { color: var(--on-2); }
+    .admin-app .handoff-chips { list-style: none; padding: 0; margin: 0; }
+    .admin-app .handoff-end { display: flex; align-items: center; gap: 8px; }
+    .admin-app .handoff-arrow { color: var(--green); }
+    .admin-app .thinking { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--on-2); }
+    .admin-app .thinking.finished .spinner { display: none; }
+    .admin-app .studio-composer { padding: 12px 0 18px; }
+    .admin-app .composer .continue-btn { flex-shrink: 0; padding: 10px 14px; }
+    .admin-app .composer-mic { display: grid; place-items: center; color: var(--paper-dim); }
+    .admin-app #tab-users.active { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 24px; }
+    .admin-app #access-message { margin-top: 12px; }
+    @media (max-width: 820px) {
+      .admin-app #admin-sheet { padding: 0 14px; }
+      .admin-app .topbar { padding: 14px; }
+      .admin-app .studio-composer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+      .admin-app .handoff-end { flex-direction: column; gap: 4px; font-size: 12px; }
+    }
+    @media (max-width: 480px) {
+      .admin-app .header-role { display: none; }
+      .admin-app .composer-mark { flex-basis: 26px; }
+      .admin-app .composer .continue-btn { padding: 10px; font-size: 12px; }
+      .admin-app .admin-fields th, .admin-app .admin-fields td { padding: 8px; }
+      .admin-app .admin-fields th { width: 34%; font-size: 10px; }
+    }
+  </style>
 </head>
 <body>
   <div class="app admin-app" id="app">
-    <main class="canvas">
-      <header class="topbar wrap">
-        <button type="button" class="rail-toggle icon-btn on-light" id="rail-toggle" aria-label="Toggle navigation" aria-controls="rail" aria-expanded="false"><span data-icon="menu" aria-hidden="true"></span></button>
-        <a class="row grow" href="/" aria-label="Policy Badger - Raymond home">
-          <span id="brand-mark" class="wordmark" aria-hidden="true"></span>
-          <span class="wordmark">Policy Badger<span class="sub">Raymond</span></span>
-        </a>
-        <div class="topbar-actions wrap">
-          <span id="header-role-badge" class="badge violet hidden"></span>
-          <a href="/" class="btn btn-ghost">Back to Chat</a>
-          <a href="/logout" class="btn btn-dark"><span data-icon="logout" aria-hidden="true"></span>Log Out</a>
-        </div>
+    <main class="canvas" id="canvas">
+      <header class="topbar">
+        <button type="button" class="rail-toggle icon-btn" id="rail-toggle" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><span data-icon="menu" aria-hidden="true"></span></button>
+        <div class="grow"><h1 class="studio-heading" id="page-title">Policy Studio</h1><span class="small muted" id="page-subtitle">One policy. Four agents. Every detail carried forward.</span></div>
+        <span id="header-role-badge" class="pill-ok header-role hidden"></span>
       </header>
-      <div class="sheet scroll-y" id="admin-sheet">
-        <div class="sheet-inner">
-          <p id="access-message" class="alert alert-info" role="status">Verifying administrator access…</p>
-          <noscript><p class="alert alert-warn">Enable JavaScript to use Policy Studio and Team Access.</p></noscript>
-          <div id="admin-ui" class="hidden">
-            <div class="tabs mb-24" role="tablist" aria-label="Admin tools">
-              <button type="button" class="tab active" role="tab" id="tab-studio-btn" aria-controls="tab-studio" aria-selected="true" data-tab="studio"><span data-icon="layers" aria-hidden="true"></span>Policy Studio</button>
-              <button type="button" class="tab" role="tab" id="tab-users-btn" aria-controls="tab-users" aria-selected="false" tabindex="-1" data-tab="users"><span data-icon="users" aria-hidden="true"></span>Team Access</button>
-            </div>
-            <section id="tab-studio" class="tab-panel active" role="tabpanel" aria-labelledby="tab-studio-btn" tabindex="0">
-              <div class="stepper" id="step-tracker" role="list" aria-label="Policy publishing progress">
-                <div class="step active" role="listitem" aria-current="step"><span class="step-dot active" id="sc-1">1</span><span class="step-name active" id="sl-1">Input</span></div>
-                <div class="step-bar" id="line-1" aria-hidden="true"></div>
-                <div class="step" role="listitem"><span class="step-dot" id="sc-2">2</span><span class="step-name" id="sl-2">Review</span></div>
-                <div class="step-bar" id="line-2" aria-hidden="true"></div>
-                <div class="step" role="listitem"><span class="step-dot" id="sc-3">3</span><span class="step-name" id="sl-3">Preview</span></div>
-                <div class="step-bar" id="line-3" aria-hidden="true"></div>
-                <div class="step" role="listitem"><span class="step-dot" id="sc-4">4</span><span class="step-name" id="sl-4">Published</span></div>
-              </div>
-              <section class="card" id="step-1" aria-labelledby="details-title">
-                <h1 class="card-title mt-0 mb-16" id="details-title"><span data-icon="doc" aria-hidden="true"></span>Policy Details</h1>
-                <div class="field">
-                  <label class="field-label" for="title">Policy Title</label>
-                  <input type="text" class="input" id="title" placeholder="e.g., Remote Work Reimbursement Policy">
-                </div>
-                <div class="field">
-                  <label class="field-label" for="raw-text">Raw Policy Text</label>
-                  <textarea class="textarea" id="raw-text" rows="8" placeholder="Paste the full policy text here…"></textarea>
-                </div>
-                <div class="row wrap">
-                  <button type="button" class="btn btn-violet" id="extract-btn"><span data-icon="sparkle" aria-hidden="true"></span>Extract Policy</button>
-                  <div class="loading-row" id="extract-loading" role="status"><span class="spinner" aria-hidden="true"></span>Reading the policy…</div>
-                </div>
-              </section>
-              <section class="card" id="step-clarify" style="display:none;" aria-label="Policy clarification">
-                <div class="alert alert-warn">
-                  <strong>The AI needs more information to extract this policy accurately.</strong>
-                  <ul id="clarify-questions" class="mb-0"></ul>
-                </div>
-                <div class="field">
-                  <label class="field-label" for="clarification-text">Your clarification</label>
-                  <textarea class="textarea" id="clarification-text" rows="3" placeholder="Add clarification here to re-run extraction…"></textarea>
-                </div>
-                <div class="row wrap">
-                  <button type="button" class="btn btn-ghost" id="clarify-btn">Re-run with Clarification</button>
-                  <div class="loading-row" id="clarify-loading" role="status"><span class="spinner" aria-hidden="true"></span>Re-extracting…</div>
-                </div>
-              </section>
-              <section class="card" id="step-ready" style="display:none;" aria-labelledby="fields-title">
-                <div class="card-head wrap">
-                  <h2 class="card-title mt-0 mb-0" id="fields-title"><span data-icon="edit" aria-hidden="true"></span>Extracted Fields</h2>
-                  <span id="confidence-badge"></span>
-                </div>
-                <div id="review-alert" class="alert alert-warn" style="display:none;"></div>
-                <table class="table admin-fields mb-16" aria-label="Editable extracted policy fields"><tbody id="fields-table"></tbody></table>
-                <div id="ready-actions" style="display:none;">
-                  <div class="row wrap">
-                    <button type="button" class="btn btn-violet" id="preview-btn"><span data-icon="eye" aria-hidden="true"></span>Generate Preview</button>
-                    <div class="loading-row" id="preview-loading" role="status"><span class="spinner" aria-hidden="true"></span>Simulating chatbot answer…</div>
-                  </div>
-                </div>
-              </section>
-              <section class="card" id="step-preview" style="display:none;" aria-labelledby="preview-title">
-                <h2 class="card-title mt-0 mb-16" id="preview-title"><span data-icon="chat" aria-hidden="true"></span>Preview</h2>
-                <div class="card tint">
-                  <p class="strong mt-0" id="preview-question"></p>
-                  <div id="preview-answer" class="admin-preview-answer"></div>
-                </div>
-                <div class="row wrap">
-                  <button type="button" class="btn btn-lime" id="publish-btn"><span data-icon="check" aria-hidden="true"></span>Publish to Database</button>
-                  <button type="button" class="btn btn-quiet" id="back-fields-btn">Back to Fields</button>
-                  <div class="loading-row" id="publish-loading" role="status"><span class="spinner" aria-hidden="true"></span>Publishing…</div>
-                </div>
-              </section>
-            </section>
-            <section id="tab-users" class="tab-panel" role="tabpanel" aria-labelledby="tab-users-btn" tabindex="0">
-              <section class="card" aria-labelledby="create-title">
-                <h1 class="card-title mt-0 mb-16" id="create-title"><span data-icon="plus" aria-hidden="true"></span>Create New User</h1>
-                <div class="grid-4">
-                  <div class="field mb-0"><label class="field-label" for="new-user-name">Username</label><input type="text" class="input" id="new-user-name" placeholder="e.g., john.doe" autocomplete="off"></div>
-                  <div class="field mb-0"><label class="field-label" for="new-user-pass">Temporary Password</label><input type="password" class="input" id="new-user-pass" placeholder="They’ll be prompted to change it" autocomplete="new-password"></div>
-                  <div class="field mb-0"><label class="field-label" for="new-user-email">Email <span class="optional">(optional)</span></label><input type="email" class="input" id="new-user-email" placeholder="user@raymond.com"></div>
-                  <div class="field mb-0"><label class="field-label" for="new-user-role">Role</label><select class="select" id="new-user-role"><option value="employee">Employee</option></select></div>
-                </div>
-                <button type="button" class="btn btn-violet mt-24" id="create-user-btn">Create User</button>
-                <div class="alert alert-info mt-16">New users will be required to set a personal password on their first login.</div>
-              </section>
-              <section class="card" aria-labelledby="members-title">
-                <div class="card-head wrap"><h2 class="card-title mt-0 mb-0" id="members-title">Team Members</h2><span id="user-count" class="small muted"></span></div>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Team members">
-                  <table class="table">
-                    <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col" id="added-by-header" style="display:none;">Added By</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
-                    <tbody id="users-tbody"><tr><td colspan="4" class="empty">Loading users…</td></tr></tbody>
-                  </table>
-                </div>
-              </section>
-            </section>
+      <div id="admin-sheet">
+        <p id="access-message" class="alert alert-info" role="status">Verifying administrator access…</p>
+        <noscript><p class="alert alert-warn">Enable JavaScript to use Policy Studio and Team Access.</p></noscript>
+        <div id="admin-ui" class="hidden">
+          <div class="tabs" role="tablist" aria-label="Admin tools">
+            <button type="button" class="tab active" role="tab" id="tab-studio-btn" aria-controls="tab-studio" aria-selected="true" data-tab="studio"><span data-icon="layers" aria-hidden="true"></span>Policy Studio</button>
+            <button type="button" class="tab" role="tab" id="tab-users-btn" aria-controls="tab-users" aria-selected="false" tabindex="-1" data-tab="users"><span data-icon="users" aria-hidden="true"></span>Team Access</button>
           </div>
+          <section id="tab-studio" class="tab-panel active" role="tabpanel" aria-labelledby="tab-studio-btn">
+            <div class="studio-frame">
+              <div class="timeline-wrap">
+                <div class="agent-timeline" id="step-tracker" role="list" aria-label="Policy publishing progress"></div>
+                <p class="step-status" id="step-status" aria-live="polite" aria-atomic="true"></p>
+              </div>
+              <div class="conversation scroll-y" id="conversation" role="region" aria-label="Policy agent conversation" tabindex="0"></div>
+              <div class="composer-wrap studio-composer">
+                <form class="composer" id="studio-form">
+                  <span class="composer-mark" id="composer-mark" aria-hidden="true"></span>
+                  <textarea id="studio-input" rows="2" aria-label="Raw policy text" aria-describedby="composer-help" placeholder="Paste the full policy text here…"></textarea>
+                  <span class="composer-mic" data-icon="mic" aria-hidden="true"></span>
+                  <button type="submit" class="btn btn-lime continue-btn" id="continue-btn">Continue →</button>
+                </form>
+                <p class="composer-hint" id="composer-help">Add a title above and paste your policy to begin.</p>
+                <p class="composer-hint">Policy Badger can make mistakes. Confirm critical decisions with HR.</p>
+              </div>
+            </div>
+          </section>
+          <section id="tab-users" class="tab-panel" role="tabpanel" aria-labelledby="tab-users-btn" tabindex="0">
+            <section class="card" aria-labelledby="create-title">
+              <h1 class="card-title mt-0 mb-16" id="create-title"><span data-icon="plus" aria-hidden="true"></span>Create New User</h1>
+              <div class="grid-4">
+                <div class="field mb-0"><label class="field-label" for="new-user-name">Username</label><input type="text" class="input" id="new-user-name" placeholder="e.g., john.doe" autocomplete="off"></div>
+                <div class="field mb-0"><label class="field-label" for="new-user-pass">Temporary Password</label><input type="password" class="input" id="new-user-pass" placeholder="They’ll be prompted to change it" autocomplete="new-password"></div>
+                <div class="field mb-0"><label class="field-label" for="new-user-email">Email <span class="optional">(optional)</span></label><input type="email" class="input" id="new-user-email" placeholder="user@raymond.com"></div>
+                <div class="field mb-0"><label class="field-label" for="new-user-role">Role</label><select class="select" id="new-user-role"><option value="employee">Employee</option></select></div>
+              </div>
+              <button type="button" class="btn btn-violet mt-24" id="create-user-btn">Create User</button>
+              <div class="alert alert-info mt-16">New users will be required to set a personal password on their first login.</div>
+            </section>
+            <section class="card" aria-labelledby="members-title">
+              <div class="card-head wrap"><h2 class="card-title mt-0 mb-0" id="members-title">Team Members</h2><span id="user-count" class="small muted"></span></div>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Team members">
+                <table class="table">
+                  <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col" id="added-by-header" style="display:none;">Added By</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                  <tbody id="users-tbody"><tr><td colspan="4" class="empty">Loading users…</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
         </div>
       </div>
     </main>
@@ -137,6 +126,34 @@
   <div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
+    "use strict";
+    const B = window.Badger;
+    const el = B.el;
+    const esc = B.escHtml;
+    const agents = [
+      { name: 'Intake', icon: 'doc' },
+      { name: 'Analyst', icon: 'sparkle' },
+      { name: 'Simulator', icon: 'chat' },
+      { name: 'Publisher', icon: 'shield' }
+    ];
+    const fields = ['topic', 'subtopic', 'summary', 'condition_text', 'action_text',
+      'approval_required', 'approver', 'exception_text', 'source_quote'];
+    const labels = { topic: 'Topic', subtopic: 'Subtopic', summary: 'Summary',
+      condition_text: 'Condition', action_text: 'Action', approval_required: 'Approval Required',
+      approver: 'Approver', exception_text: 'Exceptions', source_quote: 'Source Quote' };
+    const state = { step: 0, busy: false, complete: false, title: '', rawText: '',
+      id: null, extracted: null, confidence: 0, questions: [], clarifications: [],
+      preview: null, revision: 0, editor: null, manualEdits: {} };
+    const turns = [];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentUser = null;
+    let resetUserId = null;
+    let resetTrigger = null;
+
+    function avatar(step) {
+      return '<span class="agent-badge" aria-hidden="true">' + B.Icons[agents[step].icon](18) + '</span>';
+    }
+
     function switchTab(name, updateHash = true) {
       name = name === 'users' ? 'users' : 'studio';
       document.querySelectorAll('[data-tab]').forEach(button => {
@@ -144,7 +161,7 @@
         button.classList.toggle('active', active);
         button.setAttribute('aria-selected', String(active));
         button.tabIndex = active ? 0 : -1;
-        document.getElementById('tab-' + button.dataset.tab).classList.toggle('active', active);
+        el('tab-' + button.dataset.tab).classList.toggle('active', active);
       });
       document.querySelectorAll('#rail a[href^="/admin#"]').forEach(link => {
         const active = link.hash === '#' + name;
@@ -152,70 +169,459 @@
         if (active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
+      el('page-title').textContent = name === 'users' ? 'Team Access' : 'Policy Studio';
+      el('page-subtitle').textContent = name === 'users'
+        ? 'Who can sign in, and what they are allowed to do.'
+        : 'One policy. Four agents. Every detail carried forward.';
       if (updateHash && location.hash !== '#' + name) location.hash = name;
     }
 
-    function setStep(n) {
-      for (let i = 1; i <= 4; i++) {
-        const circle = document.getElementById('sc-' + i);
-        const state = i < n ? ' done' : i === n ? ' active' : '';
-        circle.className = 'step-dot' + state;
-        circle.innerHTML = i < n ? Badger.Icons.check(15) : String(i);
-        circle.parentElement.className = 'step' + state;
-        if (i === n) circle.parentElement.setAttribute('aria-current', 'step');
-        else circle.parentElement.removeAttribute('aria-current');
-        document.getElementById('sl-' + i).className = 'step-name' + state;
-        if (i < 4) document.getElementById('line-' + i).className = 'step-bar' + (i < n ? ' done' : '');
+    function renderTimeline() {
+      agents.forEach((agent, i) => {
+        const status = state.complete || i < state.step ? 'done' : i === state.step ? 'active' : 'upcoming';
+        const node = el('agent-' + i);
+        node.className = 'agent-node ' + status;
+        node.querySelector('.agent-badge').innerHTML = B.Icons[status === 'done' ? 'check' : agent.icon](18);
+        node.querySelector('.agent-state').textContent = status === 'done' ? 'Complete' : status === 'active' ? 'In progress' : 'Upcoming';
+        if (status === 'active') node.setAttribute('aria-current', 'step');
+        else node.removeAttribute('aria-current');
+        if (i < 3) el('connector-' + i).classList.toggle('filled', status === 'done');
+      });
+      el('step-status').textContent = state.complete ? 'All 4 steps complete — Policy published'
+        : 'Step ' + (state.step + 1) + ' of 4 — ' + agents[state.step].name;
+    }
+
+    function syncControls() {
+      el('continue-btn').disabled = state.busy || state.complete;
+      const input = el('studio-input');
+      input.disabled = state.busy || state.step >= 2 || state.complete;
+      input.setAttribute('aria-label', state.step === 0 ? 'Raw policy text' : 'Clarification text');
+      const placeholders = ['Paste the full policy text here…', 'Answer the questions or add context to re-run extraction…',
+        'Simulator uses the reviewed fields. No further text is needed.',
+        'Publisher uses the reviewed policy and preview. No further text is needed.'];
+      input.placeholder = state.complete ? 'Published. Your complete conversation remains readable in this frame.' : placeholders[state.step];
+      const hints = ['Add a title above and paste your policy to begin.',
+        'With text, Continue re-runs Analyst. With no text, Continue sends the reviewed fields to Simulator.',
+        state.preview ? 'Review the simulation, then Continue to Publisher.' : 'Simulator is preparing your preview. Retry if a request fails.',
+        'Continue publishes this reviewed policy to the live database after confirmation.'];
+      el('composer-help').textContent = state.complete ? 'Policy published. Expand any completed turn to review this run.' : hints[state.step];
+      el('title').readOnly = state.busy || state.step > 0;
+      if (state.editor) state.editor.querySelectorAll('[data-field]').forEach(input => {
+        input.readOnly = state.busy || state.step !== 1;
+      });
+      document.querySelectorAll('[data-retry-step]').forEach(button => {
+        button.disabled = state.busy || state.complete || Number(button.dataset.retryStep) !== state.step || button.dataset.resolved === 'true';
+      });
+      document.querySelectorAll('[data-clarify]').forEach(button => {
+        button.disabled = state.busy || state.step !== 1 || button.closest('.exchange') !== state.editor;
+      });
+    }
+
+    function scrollConversation(node) {
+      if (!el('tab-studio').classList.contains('active')) return;
+      const conversation = el('conversation');
+      conversation.scrollTo({ top: node.offsetTop - conversation.offsetTop, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    function appendTurn(step, html) {
+      const turn = document.createElement('section');
+      turn.className = 'turn';
+      turn.id = 'turn-' + step;
+      turn.setAttribute('aria-labelledby', 'turn-label-' + step);
+      turn.innerHTML = '<button type="button" class="turn-head" disabled aria-expanded="true" aria-controls="turn-body-' + step + '">' +
+        avatar(step) + '<span class="turn-label" id="turn-label-' + step + '">' + agents[step].name +
+        ' · in progress</span><span class="disclosure" aria-hidden="true">' + B.Icons.caret(16) + '</span></button>' +
+        '<div class="turn-body" id="turn-body-' + step + '">' + html + '</div>';
+      turn.querySelector('.turn-head').addEventListener('click', event => {
+        const collapsed = turn.classList.toggle('collapsed');
+        event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+      });
+      el('conversation').appendChild(turn);
+      turns[step] = turn;
+      return turn;
+    }
+
+    function completeTurn(step) {
+      const turn = turns[step];
+      turn.classList.add('collapsed');
+      const button = turn.querySelector('.turn-head');
+      button.disabled = false;
+      button.setAttribute('aria-expanded', 'false');
+      turn.querySelector('.turn-label').textContent = agents[step].name + ' · complete';
+    }
+
+    function appendExchange(step, html, className = '') {
+      const block = document.createElement('div');
+      block.className = 'exchange ' + className;
+      block.innerHTML = html;
+      el('turn-body-' + step).appendChild(block);
+      return block;
+    }
+
+    function itemOf(json) {
+      return json.item && typeof json.item === 'object' ? json.item : json;
+    }
+
+    function fieldValue(value) {
+      return value === null || value === undefined ? '' : String(value);
+    }
+
+    function gatherEditedJson() {
+      const edited = JSON.parse(JSON.stringify(state.extracted));
+      const item = itemOf(edited);
+      state.editor.querySelectorAll('[data-field]').forEach(input => {
+        let value = input.value.trim();
+        if (value === '') value = null;
+        if (value === 'true') value = true;
+        if (value === 'false') value = false;
+        item[input.dataset.field] = value;
+      });
+      return edited;
+    }
+
+    function validateFields(json) {
+      const item = itemOf(json);
+      const missing = [];
+      if (!item.topic) missing.push('topic');
+      if (!item.source_quote) missing.push('source_quote');
+      if (!item.action_text && !item.condition_text) missing.push('action_text OR condition_text');
+      if (missing.length) throw new Error('Missing required fields: ' + missing.join(', '));
+    }
+
+    function acceptExtraction(data) {
+      if (!data || !data.id || !data.extracted_json || typeof data.extracted_json !== 'object' || Array.isArray(data.extracted_json)) {
+        throw new Error('The extraction response is incomplete. Please retry.');
+      }
+      state.id = data.id;
+      state.extracted = data.extracted_json;
+      const item = itemOf(data.extracted_json);
+      const confidence = Number(data.confidence === undefined ? item.confidence : data.confidence);
+      state.confidence = Number.isFinite(confidence) ? confidence : 0;
+      state.questions = Array.isArray(data.questions) ? data.questions : [];
+      if (data.extracted_json.meta && data.extracted_json.meta.fallback_used) {
+        B.toast('AI extraction was unavailable — used rule-based fallback instead.', 'warn');
       }
     }
 
-    function showFeedback(msg, type) {
-      Badger.toast(msg, type === 'warning' ? 'warn' : type);
-    }
-
-    function hideFeedback() {
-      document.getElementById('toasts').replaceChildren();
-    }
-
-    function closeRail() {
-      document.getElementById('rail').classList.remove('open');
-      document.getElementById('rail-toggle').setAttribute('aria-expanded', 'false');
-    }
-
-    function bindAdminRail() {
-      document.getElementById('new-chat-btn').addEventListener('click', () => { location.href = '/'; });
-      document.getElementById('rail-search-btn').addEventListener('click', () => { location.href = '/#chats'; });
-      document.getElementById('rail-menu').addEventListener('click', () => {
-        if (document.getElementById('rail').classList.contains('open')) {
-          closeRail();
-          document.getElementById('rail-toggle').focus();
-        } else location.href = '/settings';
+    function renderFields(data) {
+      if (state.editor) {
+        state.editor.querySelectorAll('[data-field]').forEach(input => { input.readOnly = true; });
+        state.editor.querySelector('[data-clarify]').disabled = true;
+      }
+      state.revision += 1;
+      const item = itemOf(state.extracted);
+      const conf = state.confidence;
+      const cls = conf >= 0.8 ? 'ok' : conf >= 0.6 ? 'warn' : 'danger';
+      const label = conf >= 0.8 ? 'High confidence' : conf >= 0.6 ? 'Medium confidence' : 'Low confidence';
+      const questions = state.questions.length ? state.questions : data.status === 'needs_clarification'
+        ? ['Unable to infer missing details. Please provide more context.'] : [];
+      let html = '<div class="card-head wrap"><h2 class="card-title mt-0 mb-0">Extracted Fields · revision ' + state.revision + '</h2>' +
+        '<span class="pill-' + cls + '">' + label + ' (' + esc(conf.toFixed(2)) + ')</span></div>';
+      if (data.status === 'needs_review') html += '<p class="alert alert-warn"><strong>Needs Review:</strong> ' +
+        esc(item.reason_if_not_publishable || 'Some fields may be incomplete — please review below.') + '</p>';
+      if (questions.length) html += '<div class="alert alert-warn"><strong>Clarifying questions</strong><ul>' +
+        questions.map(q => '<li>' + esc(q) + '</li>').join('') + '</ul></div>';
+      html += '<p class="small muted">Review and edit the fields below. Add clarification in the composer to re-run extraction, or Continue with these fields.</p>' +
+        '<div class="table-scroll" role="region" aria-label="Extracted fields revision ' + state.revision + '" tabindex="0">' +
+        '<table class="table admin-fields" aria-label="Editable extracted policy fields"><tbody><tr><th scope="row">Chunk Type</th><td class="meta-val">' +
+        esc(item.chunk_type || '—') + '</td></tr>';
+      fields.forEach(field => {
+        const id = 'edit-' + state.revision + '-' + field;
+        const value = esc(fieldValue(item[field]));
+        const multiline = ['summary', 'condition_text', 'action_text', 'exception_text', 'source_quote'].includes(field);
+        html += '<tr><th scope="row"><label for="' + id + '">' + labels[field] + '</label></th><td>' +
+          (multiline ? '<textarea rows="2" class="input edit-input" id="' + id + '" data-field="' + field + '">' + value + '</textarea>'
+            : '<input type="text" class="input edit-input" id="' + id + '" data-field="' + field + '" value="' + value + '">') + '</td></tr>';
       });
-      document.getElementById('rail-toggle').addEventListener('click', event => {
-        event.currentTarget.setAttribute('aria-expanded', String(document.getElementById('rail').classList.contains('open')));
+      html += '</tbody></table></div><button type="button" class="btn btn-ghost mt-16" data-clarify>Re-run with Clarification</button>';
+      state.editor = appendExchange(1, html);
+      state.editor.querySelector('[data-clarify]').addEventListener('click', () => perform('clarify'));
+      scrollConversation(state.editor);
+    }
+
+    function payloadChips() {
+      const item = itemOf(state.extracted);
+      const count = Object.keys(item).filter(key => item[key] !== null && item[key] !== undefined && item[key] !== '').length;
+      const chips = ['Title: ' + state.title, 'Policy text (' + state.rawText.length.toLocaleString() + ' chars)',
+        count + ' extracted fields', 'Confidence ' + state.confidence.toFixed(2), 'Submission: ' + state.id];
+      if (state.clarifications.length) {
+        chips.push(state.clarifications.length + ' clarification' + (state.clarifications.length === 1 ? '' : 's') + ' supplied');
+        chips.push('Clarification text (' + state.clarifications.join('\n').length.toLocaleString() + ' chars)');
+      }
+      if (state.step >= 1) chips.push('Reviewed revision: ' + state.revision);
+      if (state.preview) {
+        chips.push('Question: ' + state.preview.sample_question);
+        chips.push('Simulated answer (' + String(state.preview.simulated_answer).length.toLocaleString() + ' chars)');
+      }
+      return chips;
+    }
+
+    async function handoff(next, html) {
+      const from = state.step;
+      const card = document.createElement('section');
+      card.className = 'handoff';
+      card.setAttribute('aria-label', agents[from].name + ' to ' + agents[next].name + ' handoff');
+      card.innerHTML = '<div class="handoff-agents"><span class="handoff-end">' + avatar(from) + agents[from].name +
+        '</span><span class="handoff-track" aria-hidden="true"></span><span class="handoff-arrow" aria-hidden="true">→</span>' +
+        '<span class="handoff-end">' + avatar(next) + agents[next].name + '</span></div>' +
+        '<p class="section-label">Carrying forward</p><ul class="handoff-chips">' +
+        payloadChips().map((chip, i) => '<li class="handoff-chip" style="--i:' + i + '">' + esc(chip) + '</li>').join('') +
+        '</ul><div class="handoff-progress" aria-hidden="true"></div>';
+      el('conversation').appendChild(card);
+      scrollConversation(card);
+      if (!reducedMotion.matches) await new Promise(resolve => {
+        const finish = () => { clearTimeout(timer); reducedMotion.removeEventListener('change', changed); resolve(); };
+        const changed = () => { if (reducedMotion.matches) finish(); };
+        const timer = setTimeout(finish, 1100);
+        reducedMotion.addEventListener('change', changed);
       });
-      document.querySelectorAll('#rail a[href^="/admin#"]').forEach(link => {
-        link.addEventListener('click', event => {
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          switchTab(link.hash.slice(1));
-          closeRail();
-          document.querySelector('.tab.active').focus();
+      completeTurn(from);
+      state.step = next;
+      const turn = appendTurn(next, html);
+      renderTimeline();
+      el('studio-input').value = '';
+      el('studio-input').style.height = '';
+      syncControls();
+      scrollConversation(turn);
+    }
+
+    async function requestJson(url, options) {
+      const response = await fetch(url, options);
+      let data;
+      try { data = await response.json(); }
+      catch (error) { throw new Error('The server returned an unreadable response (HTTP ' + response.status + '). Please retry.'); }
+      if (!response.ok || (data && Object.prototype.hasOwnProperty.call(data, 'error'))) {
+        const detail = data && (data.error || data.detail);
+        throw new Error(typeof detail === 'string' ? detail : detail ? JSON.stringify(detail) : 'Request failed (HTTP ' + response.status + ').');
+      }
+      if (!data || typeof data !== 'object') throw new Error('The server returned an empty response. Please retry.');
+      return data;
+    }
+
+    function post(url, body) {
+      return requestJson(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    }
+
+    function reportError(error, action) {
+      const step = state.step;
+      const message = error.message || 'Network error. Please retry.';
+      const block = appendExchange(step, '<div class="alert alert-danger" role="alert"><strong>' + agents[step].name +
+        ' · request failed</strong><p>' + esc(message) + '</p><button type="button" class="btn btn-ghost" data-retry-step="' + step +
+        '">Retry</button></div>');
+      block.querySelector('button').addEventListener('click', () => perform(action));
+      B.toast(message, 'error');
+      scrollConversation(block);
+    }
+
+    async function perform(action) {
+      if (state.busy || state.complete || !currentUser || !['super_admin', 'manager_admin'].includes(currentUser.role)) return;
+      const allowed = { extract: 0, clarify: 1, simulate: 1, preview: 2, publisher: 2, publish: 3 };
+      if (allowed[action] !== state.step) return;
+      if (action === 'publish' && !confirm('Publish this policy to the live database?')) return;
+      state.busy = true;
+      syncControls();
+      let thinking = null;
+      let succeeded = false;
+      const startingStep = state.step;
+      function think(message) {
+        thinking = document.createElement('p');
+        thinking.className = 'thinking';
+        thinking.setAttribute('role', 'status');
+        thinking.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>' + esc(agents[state.step].name + ' · ' + message) + '</span>';
+        el('turn-body-' + state.step).appendChild(thinking);
+        scrollConversation(thinking);
+      }
+      try {
+        if (action === 'extract') {
+          const title = el('title').value.trim();
+          const rawText = el('studio-input').value.trim();
+          if (!title || !rawText) throw new Error('Please fill in both the title and policy text.');
+          think('Reading the policy…');
+          const data = await post('/api/admin/extract', { title, raw_text: rawText });
+          acceptExtraction(data);
+          state.title = title;
+          state.rawText = rawText;
+          appendExchange(0, '<p class="section-label">Submitted policy · ' + esc(title) + '</p><pre class="code-block">' + esc(rawText) + '</pre>');
+          thinking.querySelector('span:last-child').textContent = 'Intake · Extraction complete.';
+          thinking.classList.add('finished');
+          await handoff(1, '<p>I’ve received your policy and extracted fields. Let’s check the details before simulation.</p>');
+          renderFields(data);
+        } else if (action === 'clarify') {
+          const clarification = el('studio-input').value.trim();
+          if (!clarification) { B.toast('Please enter clarification text.', 'warn'); return; }
+          const edited = gatherEditedJson();
+          const previous = itemOf(state.extracted);
+          fields.forEach(field => {
+            if (fieldValue(previous[field]) !== fieldValue(itemOf(edited)[field])) state.manualEdits[field] = itemOf(edited)[field];
+          });
+          think('Re-extracting with your clarification…');
+          const data = await post('/api/admin/clarify', { id: state.id, clarification });
+          acceptExtraction(data);
+          Object.assign(itemOf(state.extracted), state.manualEdits);
+          state.clarifications.push(clarification);
+          appendExchange(1, '<p class="section-label">Your clarification</p><pre class="code-block">' + esc(clarification) + '</pre>');
+          renderFields(data);
+          el('studio-input').value = '';
+          el('studio-input').style.height = '';
+        } else if (action === 'simulate' || action === 'preview') {
+          if (action === 'simulate') {
+            const edited = gatherEditedJson();
+            validateFields(edited);
+            state.extracted = edited;
+            await handoff(2, '<p>I’ll simulate an employee question using your reviewed policy fields.</p>');
+          }
+          think('Simulating chatbot answer…');
+          const data = await post('/api/admin/preview', { id: state.id, edited_json: state.extracted });
+          if (typeof data.sample_question !== 'string' || typeof data.simulated_answer !== 'string') throw new Error('The preview response is incomplete. Please retry.');
+          state.preview = data;
+          const result = appendExchange(2, '<p class="section-label">Employee question</p><p class="strong">' + esc(data.sample_question) +
+            '</p><p class="section-label">Policy Badger’s answer</p><div class="code-block admin-preview-answer">' + esc(data.simulated_answer) + '</div>');
+          scrollConversation(result);
+        } else if (action === 'publisher') {
+          if (!state.preview) throw new Error('Generate a preview before continuing.');
+          await handoff(3, '<p>The reviewed policy and its simulation are ready.</p><p><strong>' + esc(state.title) +
+            '</strong> will be published to the live database. Continue when you’re ready to confirm publication.</p>');
+        } else if (action === 'publish') {
+          validateFields(state.extracted);
+          think('Publishing…');
+          const data = await post('/api/admin/publish', { id: state.id, edited_json: state.extracted });
+          if (data.policy_id === undefined || data.policy_id === null) throw new Error('The server did not return a published policy ID. Please check before retrying.');
+          appendExchange(3, '<div class="alert alert-ok"><strong>Policy published successfully.</strong><p>Policy ID: ' + esc(data.policy_id) +
+            '</p><p>' + esc(data.message || 'Success') + '</p></div><a class="btn btn-ghost" href="/admin#studio">Start another policy</a>');
+          state.complete = true;
+          completeTurn(3);
+          turns[3].classList.remove('collapsed');
+          turns[3].querySelector('.turn-head').setAttribute('aria-expanded', 'true');
+          renderTimeline();
+          B.toast('Policy published successfully. ID: ' + data.policy_id, 'success');
+        }
+        succeeded = true;
+        document.querySelectorAll('[data-retry-step="' + startingStep + '"]').forEach(button => { button.dataset.resolved = 'true'; });
+        if (state.preview) document.querySelectorAll('[data-retry-step="2"]').forEach(button => { button.dataset.resolved = 'true'; });
+      } catch (error) {
+        reportError(error, state.step === 2 && !state.preview ? 'preview' : action);
+      } finally {
+        if (thinking) {
+          thinking.classList.add('finished');
+          thinking.querySelector('span:last-child').textContent = succeeded ? 'Request complete.' : 'Request stopped. Review the message above and retry.';
+        }
+        state.busy = false;
+        syncControls();
+      }
+    }
+
+    function advance() {
+      const action = state.step === 0 ? 'extract' : state.step === 1
+        ? el('studio-input').value.trim() ? 'clarify' : 'simulate'
+        : state.step === 2 ? state.preview ? 'publisher' : 'preview' : 'publish';
+      return perform(action);
+    }
+
+    async function loadUsers() {
+      const isSuperAdmin = currentUser && currentUser.role === 'super_admin';
+      const colSpan = isSuperAdmin ? 5 : 4;
+      el('added-by-header').hidden = !isSuperAdmin;
+      el('added-by-header').style.display = isSuperAdmin ? '' : 'none';
+      try {
+        const data = await requestJson('/api/admin/users');
+        const users = data.users || [];
+        const tbody = el('users-tbody');
+        tbody.innerHTML = '';
+        el('user-count').textContent = '(' + users.length + (users.length === 1 ? ' member)' : ' members)');
+        if (!users.length) {
+          const message = isSuperAdmin ? 'No users found.' : "You haven't added any employees yet. Use the form above to create one.";
+          tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty">' + esc(message) + '</td></tr>';
+        }
+        users.forEach(user => {
+          const isSelf = user.id === currentUser.user_id;
+          const canManage = !isSelf && user.role !== 'super_admin';
+          const row = document.createElement('tr');
+          if (!user.is_active) row.classList.add('inactive');
+          row.innerHTML = '<td class="strong">' + esc(user.username) + (isSelf ? ' <span class="tiny faint">(you)</span>' : '') + '</td>' +
+            '<td><span class="' + (user.role === 'employee' ? 'badge neutral' : 'pill-ok') + '">' + esc(B.roleLabel(user.role)) + '</span></td>' +
+            (isSuperAdmin ? '<td class="added-by-cell">' + esc(user.created_by_username || '—') + '</td>' : '') +
+            '<td><span class="' + (user.is_active ? 'pill-ok' : 'pill-danger') + '">' + (user.is_active ? 'Active' : 'Inactive') + '</span></td>' +
+            '<td>' + (canManage ? '<div class="row wrap"><button type="button" class="btn btn-sm btn-ghost" data-action="reset">Reset Password</button>' +
+              (user.is_active ? '<button type="button" class="btn btn-sm btn-danger" data-action="deactivate">Deactivate</button>'
+                : '<button type="button" class="btn btn-sm btn-ghost" data-action="reactivate">Reactivate</button>') + '</div>' : '<span class="faint small">—</span>') + '</td>';
+          if (canManage) {
+            row.querySelector('[data-action="reset"]').addEventListener('click', () => resetPassword(user.id));
+            const toggle = row.querySelector('[data-action="deactivate"], [data-action="reactivate"]');
+            toggle.addEventListener('click', () => toggleUser(user.id, user.is_active, toggle));
+          }
+          tbody.appendChild(row);
         });
-      });
-      document.querySelectorAll('.rail-group').forEach(group => {
-        group.tabIndex = 0;
-        group.setAttribute('role', 'button');
-        group.setAttribute('aria-expanded', 'true');
-        group.querySelector('.grp-actions')?.remove();
-        group.addEventListener('click', () => group.setAttribute('aria-expanded', String(!group.classList.contains('collapsed'))));
-        group.addEventListener('keydown', event => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); group.click(); }
-        });
-      });
-      document.addEventListener('click', event => {
-        if (!event.target.closest('#rail, #rail-toggle')) closeRail();
-      });
+      } catch (error) {
+        el('user-count').textContent = '';
+        el('users-tbody').innerHTML = '<tr><td colspan="' + colSpan + '" class="empty">Unable to load team members. <button type="button" class="btn btn-ghost" id="retry-users">Retry</button></td></tr>';
+        el('retry-users').addEventListener('click', loadUsers);
+        B.toast('Unable to load team members.', 'error');
+      }
+    }
+
+    async function createUser() {
+      const username = el('new-user-name').value.trim();
+      const password = el('new-user-pass').value;
+      const role = el('new-user-role').value;
+      const email = el('new-user-email').value.trim() || null;
+      const button = el('create-user-btn');
+      if (button.disabled) return;
+      if (!username || !password) { B.toast('Username and password are required.', 'error'); return; }
+      button.disabled = true;
+      try {
+        await post('/api/admin/users', { username, password, role, email, must_reset_password: true });
+        B.toast('User "' + username + '" created successfully.', 'success');
+        el('new-user-name').value = '';
+        el('new-user-pass').value = '';
+        el('new-user-email').value = '';
+        await loadUsers();
+      } catch (error) { B.toast(error.message, 'error'); }
+      finally { button.disabled = false; }
+    }
+
+    function resetPassword(id) {
+      resetUserId = id;
+      resetTrigger = document.activeElement;
+      el('reset-password').value = '';
+      B.openModal('reset-modal');
+      el('app').inert = true;
+      el('reset-password').focus();
+    }
+
+    function closeResetModal() {
+      B.closeModal('reset-modal');
+      el('app').inert = false;
+      el('reset-password').value = '';
+      resetUserId = null;
+      if (resetTrigger && resetTrigger.isConnected) resetTrigger.focus();
+    }
+
+    async function submitResetPassword(event) {
+      event.preventDefault();
+      const id = resetUserId;
+      const newPassword = el('reset-password').value;
+      if (!newPassword || id === null) { B.toast('Please enter a temporary password.', 'warn'); return; }
+      const button = el('reset-submit');
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        await post('/api/admin/users/' + encodeURIComponent(id) + '/reset-password', { new_password: newPassword });
+        B.toast('Password reset. User will be prompted to change it on next login.', 'success');
+        if (resetUserId === id) closeResetModal();
+      } catch (error) { B.toast(error.message || 'Network error.', 'error'); }
+      finally { button.disabled = false; }
+    }
+
+    async function toggleUser(id, active, button) {
+      if (button.disabled) return;
+      if (active && !confirm('Deactivate this user? They will no longer be able to log in.')) return;
+      button.disabled = true;
+      try {
+        await requestJson('/api/admin/users/' + encodeURIComponent(id) + (active ? '/deactivate' : '/reactivate'), { method: 'POST' });
+        B.toast(active ? 'User deactivated.' : 'User reactivated.', active ? 'warn' : 'success');
+        await loadUsers();
+      } catch (error) { B.toast(error.message || 'Network error.', 'error'); }
+      finally { button.disabled = false; }
     }
 
     document.querySelectorAll('[data-tab]').forEach(button => {
@@ -225,507 +631,71 @@
         event.preventDefault();
         const name = event.key === 'Home' ? 'studio' : event.key === 'End' ? 'users' : button.dataset.tab === 'studio' ? 'users' : 'studio';
         switchTab(name);
-        document.getElementById('tab-' + name + '-btn').focus();
+        el('tab-' + name + '-btn').focus();
       });
     });
     window.addEventListener('hashchange', () => switchTab(location.hash === '#users' ? 'users' : 'studio', false));
-    document.getElementById('extract-btn').addEventListener('click', extractPolicy);
-    document.getElementById('clarify-btn').addEventListener('click', submitClarification);
-    document.getElementById('preview-btn').addEventListener('click', previewPolicy);
-    document.getElementById('publish-btn').addEventListener('click', publishPolicy);
-    document.getElementById('create-user-btn').addEventListener('click', createUser);
-    document.getElementById('back-fields-btn').addEventListener('click', () => {
-      setStep(2);
-      document.getElementById('step-ready').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      document.querySelector('.edit-input')?.focus({ preventScroll: true });
-    });
-    document.getElementById('reset-form').addEventListener('submit', submitResetPassword);
-    document.getElementById('reset-close').addEventListener('click', closeResetModal);
-    document.getElementById('reset-cancel').addEventListener('click', closeResetModal);
-    document.getElementById('reset-modal').addEventListener('click', event => {
-      if (event.target.id === 'reset-modal') closeResetModal();
-    });
+    el('studio-form').addEventListener('submit', event => { event.preventDefault(); advance(); });
+    el('create-user-btn').addEventListener('click', createUser);
+    el('reset-form').addEventListener('submit', submitResetPassword);
+    el('reset-close').addEventListener('click', closeResetModal);
+    el('reset-cancel').addEventListener('click', closeResetModal);
+    el('reset-modal').addEventListener('click', event => { if (event.target.id === 'reset-modal') closeResetModal(); });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
-        if (resetUserId !== null) closeResetModal();
-        else if (document.getElementById('rail')?.classList.contains('open')) {
-          closeRail();
-          document.getElementById('rail-toggle').focus();
-        }
-      }
-      if (event.key === 'Tab' && resetUserId !== null) {
-        const controls = [...document.querySelectorAll('#reset-form button:not(:disabled), #reset-form input')];
+      if (resetUserId === null) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeResetModal(); }
+      if (event.key === 'Tab') {
+        const controls = Array.from(el('reset-form').querySelectorAll('button:not(:disabled), input:not(:disabled)'));
         const first = controls[0], last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        if (!el('reset-form').contains(document.activeElement) || (event.shiftKey && document.activeElement === first)) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     });
-    function hideResultSections() {
-      document.getElementById('step-clarify').style.display = 'none';
-      document.getElementById('step-ready').style.display = 'none';
-      document.getElementById('step-preview').style.display = 'none';
-    }
 
-    function scrollToStep1() {
-      document.getElementById('step-1').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    // ── Pipeline vars ────────────────────────────────────────
-    let currentSubmissionId = null;
-    let currentExtractedJson = null;
-
-    const EDITABLE_FIELDS = [
-      "topic", "subtopic", "summary", "condition_text",
-      "action_text", "approval_required", "approver",
-      "exception_text", "source_quote"
-    ];
-
-    const FIELD_LABELS = {
-      topic: "Topic",
-      subtopic: "Subtopic",
-      summary: "Summary",
-      condition_text: "Condition",
-      action_text: "Action",
-      approval_required: "Approval Required",
-      approver: "Approver",
-      exception_text: "Exceptions",
-      source_quote: "Source Quote"
-    };
-
-    // ── Extract ──────────────────────────────────────────────
-    async function extractPolicy() {
-      const title   = document.getElementById('title').value.trim();
-      const rawText = document.getElementById('raw-text').value.trim();
-      if (!title || !rawText) {
-        showFeedback('Please fill in both the title and policy text.', 'error');
-        return;
-      }
-
-      hideFeedback();
-      hideResultSections();
-      setStep(2);
-
-      const btn = document.getElementById('extract-btn');
-      btn.disabled = true;
-      document.getElementById('extract-loading').style.display = 'flex';
-
-      try {
-        const res  = await fetch('/api/admin/extract', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, raw_text: rawText })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        handleExtractionResult(data);
-      } catch (err) {
-        showFeedback(err.message, 'error');
-        setStep(1);
-      } finally {
-        btn.disabled = false;
-        document.getElementById('extract-loading').style.display = 'none';
-      }
-    }
-
-    // ── Clarify ──────────────────────────────────────────────
-    async function submitClarification() {
-      const clarText = document.getElementById('clarification-text').value.trim();
-      if (!clarText) { Badger.toast('Please enter clarification text.', 'warn'); return; }
-
-      hideFeedback();
-      const btn = document.getElementById('clarify-btn');
-      btn.disabled = true;
-      document.getElementById('clarify-loading').style.display = 'flex';
-
-      try {
-        const res  = await fetch('/api/admin/clarify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: currentSubmissionId, clarification: clarText })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        document.getElementById('clarification-text').value = '';
-        handleExtractionResult(data);
-      } catch (err) {
-        showFeedback(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        document.getElementById('clarify-loading').style.display = 'none';
-      }
-    }
-
-    // ── Handle result ────────────────────────────────────────
-    function handleExtractionResult(data) {
-      currentSubmissionId  = data.id;
-      currentExtractedJson = data.extracted_json;
-
-      hideResultSections();
-
-      if (data.extracted_json?.meta?.fallback_used) {
-        showFeedback('AI extraction was unavailable — used rule-based fallback instead.', 'warning');
-      }
-
-      // Show fields
-      document.getElementById('step-ready').style.display = 'block';
-      renderFieldsTable(data.extracted_json.item);
-      document.getElementById('ready-actions').style.display = 'block';
-
-      // Confidence badge
-      const conf = data.extracted_json?.item?.confidence || 0;
-      const cls  = conf >= 0.8 ? 'ok' : conf >= 0.6 ? 'warn' : 'danger';
-      const lbl  = conf >= 0.8 ? 'High confidence' : conf >= 0.6 ? 'Medium confidence' : 'Low confidence';
-      document.getElementById('confidence-badge').innerHTML =
-        `<span class="badge ${cls}">${Badger.escHtml(lbl)} (${Badger.escHtml(conf.toFixed(2))})</span>`;
-
-      // Clarification
-      if (data.status === 'needs_clarification') {
-        document.getElementById('step-clarify').style.display = 'block';
-        const qList = document.getElementById('clarify-questions');
-        qList.innerHTML = '';
-        const qs = data.questions?.length ? data.questions : ['Unable to infer missing details. Please provide more context.'];
-        qs.forEach(q => {
-          const li = document.createElement('li');
-          li.textContent = q;
-          qList.appendChild(li);
-        });
-        setStep(2);
-      } else {
-        setStep(3);
-      }
-
-      // Review alert
-      const revAlert = document.getElementById('review-alert');
-      if (data.status === 'needs_review') {
-        revAlert.style.display = 'block';
-        revAlert.innerHTML = `<strong>Needs Review:</strong> ${Badger.escHtml(data.extracted_json?.item?.reason_if_not_publishable || 'Some fields may be incomplete — please review below.')}`;
-      } else {
-        revAlert.style.display = 'none';
-      }
-
-      document.getElementById('step-ready').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // ── Render fields ────────────────────────────────────────
-    function renderFieldsTable(item) {
-      const tbody = document.getElementById('fields-table');
-      tbody.innerHTML = '';
-
-      tbody.innerHTML += `
-        <tr>
-          <th scope="row">Chunk Type</th>
-          <td class="meta-val">${Badger.escHtml(item.chunk_type || '—')}</td>
-        </tr>
-      `;
-
-      EDITABLE_FIELDS.forEach(field => {
-        const val = item[field] !== null && item[field] !== undefined ? item[field] : '';
-        const label = FIELD_LABELS[field] || field;
-        tbody.innerHTML += `
-          <tr>
-            <th scope="row"><label for="edit-${field}">${Badger.escHtml(label)}</label></th>
-            <td><input type="text" class="input edit-input" id="edit-${field}" data-field="${field}" value="${Badger.escHtml(String(val))}" /></td>
-          </tr>
-        `;
-      });
-    }
-
-    function gatherEditedJson() {
-      const edited = JSON.parse(JSON.stringify(currentExtractedJson));
-      document.querySelectorAll('.edit-input').forEach(input => {
-        const f = input.getAttribute('data-field');
-        let v = input.value.trim();
-        if (v === '') v = null;
-        if (v === 'true')  v = true;
-        if (v === 'false') v = false;
-        edited.item[f] = v;
-      });
-      return edited;
-    }
-
-    // ── Preview ──────────────────────────────────────────────
-    async function previewPolicy() {
-      hideFeedback();
-      const btn = document.getElementById('preview-btn');
-      btn.disabled = true;
-      document.getElementById('preview-loading').style.display = 'flex';
-      const editedJson = gatherEditedJson();
-
-      try {
-        const res  = await fetch('/api/admin/preview', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: currentSubmissionId, edited_json: editedJson })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        document.getElementById('step-preview').style.display = 'block';
-        document.getElementById('preview-question').textContent = 'Q: ' + data.sample_question;
-        document.getElementById('preview-answer').textContent   = data.simulated_answer;
-        currentExtractedJson = editedJson;
-        setStep(3);
-        document.getElementById('publish-btn').disabled = false;
-
-        document.getElementById('step-preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (err) {
-        showFeedback(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        document.getElementById('preview-loading').style.display = 'none';
-      }
-    }
-
-    // ── Publish ──────────────────────────────────────────────
-    async function publishPolicy() {
-      if (!confirm('Publish this policy to the live database?')) return;
-      hideFeedback();
-
-      const btn = document.getElementById('publish-btn');
-      btn.disabled = true;
-      document.getElementById('publish-loading').style.display = 'flex';
-      const editedJson = gatherEditedJson();
-
-      try {
-        const res  = await fetch('/api/admin/publish', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: currentSubmissionId, edited_json: editedJson })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        setStep(4);
-        showFeedback(`Policy published successfully. ID: ${data.policy_id}`, 'success');
-        document.getElementById('step-clarify').style.display = 'none';
-        document.getElementById('step-ready').style.display   = 'none';
-        document.getElementById('step-preview').style.display = 'none';
-        document.getElementById('title').value    = '';
-        document.getElementById('raw-text').value = '';
-
-        scrollToStep1();
-      } catch (err) {
-        showFeedback(err.message, 'error');
-        btn.disabled = false;
-      } finally {
-        document.getElementById('publish-loading').style.display = 'none';
-      }
-    }
-
-    // ── User Management ──────────────────────────────────────
-    let currentUser = null;
-
-    async function initUserManagement() {
-      currentUser = await Badger.me();
-      const isAdmin = currentUser && ['super_admin', 'manager_admin'].includes(currentUser.role);
+    async function init() {
+      document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = B.Icons[node.dataset.icon](17); });
+      el('composer-mark').innerHTML = B.mark(28);
+      B.autoGrow(el('studio-input'), 120);
+      el('step-tracker').innerHTML = agents.map((agent, i) => '<div class="agent-node upcoming" id="agent-' + i + '" role="listitem">' +
+        avatar(i) + '<span class="agent-name">' + agent.name + '</span><span class="agent-state">Upcoming</span></div>' +
+        (i < 3 ? '<div class="agent-connector" id="connector-' + i + '" role="presentation" aria-hidden="true"></div>' : '')).join('');
+      appendTurn(0, '<p>Bring your policy. I’ll extract the details and carry them to Analyst for review.</p><div class="field">' +
+        '<label class="field-label" for="title">Policy Title</label><input type="text" class="input" id="title" placeholder="e.g., Remote Work Reimbursement Policy"></div>' +
+        '<p class="small muted">Paste the full policy text in the composer below.</p>');
+      renderTimeline();
+      currentUser = await B.me();
       const active = location.hash === '#users' ? 'users' : 'studio';
-      document.getElementById('app').insertAdjacentHTML('afterbegin',
-        Badger.renderRail({ active, user: currentUser, folders: [], threads: [] }));
-      Badger.bindRail();
-      bindAdminRail();
-      document.querySelectorAll('[data-icon]').forEach(node => {
-        node.innerHTML = Badger.Icons[node.dataset.icon](17);
+      el('app').insertAdjacentHTML('afterbegin', B.renderRail({ active, user: currentUser,
+        footer: 'From policy text to published answers, with a review at every step.' }));
+      // The shared binding owns the 820px breakpoint, inert state, Escape and focus trap.
+      B.bindRail();
+      el('new-chat-btn').addEventListener('click', () => { location.href = '/'; });
+      document.querySelectorAll('#rail a[href^="/admin#"]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          switchTab(link.hash.slice(1));
+          el('rail').classList.remove('open');
+          requestAnimationFrame(() => el('tab-' + (link.hash === '#users' ? 'users' : 'studio') + '-btn').focus());
+        });
       });
-      document.getElementById('brand-mark').innerHTML = Badger.mark(28);
       if (currentUser) {
-        const badge = document.getElementById('header-role-badge');
-        badge.textContent = Badger.roleLabel(currentUser.role);
-        badge.classList.remove('hidden');
+        el('header-role-badge').textContent = B.roleLabel(currentUser.role);
+        el('header-role-badge').classList.remove('hidden');
       }
-      if (!isAdmin) {
-        document.getElementById('access-message').textContent = currentUser
-          ? 'Administrator access is required to use this page.'
-          : 'Unable to verify your session. Please log in again.';
+      if (!currentUser || !['super_admin', 'manager_admin'].includes(currentUser.role)) {
+        el('access-message').textContent = currentUser ? 'Administrator access is required to use this page.' : 'Unable to verify your session. Please log in again.';
         return;
       }
-      document.getElementById('access-message').classList.add('hidden');
-      document.getElementById('admin-ui').classList.remove('hidden');
-      if (currentUser.role === 'super_admin') {
-        document.getElementById('new-user-role').innerHTML +=
-          '<option value="manager_admin">Manager Admin</option>';
-      }
+      el('access-message').classList.add('hidden');
+      el('admin-ui').classList.remove('hidden');
+      if (currentUser.role === 'super_admin') el('new-user-role').insertAdjacentHTML('beforeend', '<option value="manager_admin">Manager Admin</option>');
       switchTab(active, false);
+      syncControls();
       await loadUsers();
     }
-
-    function rolePillHtml(role) {
-      const cls = role === 'super_admin' ? 'violet' : role === 'manager_admin' ? 'ok' : 'neutral';
-      return `<span class="badge ${cls}">${Badger.escHtml(Badger.roleLabel(role))}</span>`;
-    }
-
-    async function loadUsers() {
-      try {
-        const res  = await fetch('/api/admin/users');
-        const data = await res.json();
-        const tbody = document.getElementById('users-tbody');
-        tbody.innerHTML = '';
-
-        const users       = data.users || [];
-        const isSuperAdmin = currentUser?.role === 'super_admin';
-        const colSpan     = isSuperAdmin ? 5 : 4;
-
-        // Show "Added By" column only for super admin
-        document.getElementById('added-by-header').style.display = isSuperAdmin ? '' : 'none';
-
-        document.getElementById('user-count').textContent = users.length
-          ? `(${users.length} ${users.length === 1 ? 'member' : 'members'})`
-          : '';
-
-        if (!users.length) {
-          const emptyMsg = isSuperAdmin
-            ? 'No users found.'
-            : 'You haven\'t added any employees yet. Use the form above to create one.';
-          tbody.innerHTML = `<tr><td colspan="${colSpan}" class="empty">${Badger.escHtml(emptyMsg)}</td></tr>`;
-          return;
-        }
-
-        users.forEach(u => {
-          const isSelf    = u.id === currentUser?.user_id;
-          const isSuper   = u.role === 'super_admin';
-          const canManage = !isSelf && !isSuper;
-
-          const statusHtml = `<span class="badge ${u.is_active ? 'ok' : 'neutral'}">
-            ${u.is_active ? 'Active' : 'Inactive'}
-          </span>`;
-
-          const actions = canManage ? `
-            <div class="row wrap">
-              <button type="button" class="btn btn-sm btn-ghost" data-action="reset">Reset Password</button>
-              ${u.is_active
-                ? '<button type="button" class="btn btn-sm btn-danger" data-action="deactivate">Deactivate</button>'
-                : '<button type="button" class="btn btn-sm btn-ghost" data-action="reactivate">Reactivate</button>'
-              }
-            </div>` : '<span class="faint small">—</span>';
-
-          const addedByCell = isSuperAdmin
-            ? `<td class="added-by-cell">${u.created_by_username
-                ? `<span class="by-name">${Badger.escHtml(u.created_by_username)}</span>`
-                : '<span class="faint">—</span>'
-              }</td>`
-            : '';
-
-          const row = document.createElement('tr');
-          if (!u.is_active) row.classList.add('inactive');
-          row.innerHTML = `
-            <td class="strong">${Badger.escHtml(u.username)}${isSelf ? ' <span class="tiny faint">(you)</span>' : ''}</td>
-            <td>${rolePillHtml(u.role)}</td>
-            ${addedByCell}
-            <td>${statusHtml}</td>
-            <td>${actions}</td>
-          `;
-          row.querySelector('[data-action="reset"]')?.addEventListener('click', () => resetPassword(u.id));
-          row.querySelector('[data-action="deactivate"]')?.addEventListener('click', () => deactivateUser(u.id));
-          row.querySelector('[data-action="reactivate"]')?.addEventListener('click', () => reactivateUser(u.id));
-          tbody.appendChild(row);
-        });
-      } catch (e) {
-        Badger.toast('Unable to load team members.', 'error');
-      }
-    }
-
-    async function createUser() {
-      const username = document.getElementById('new-user-name').value.trim();
-      const pass     = document.getElementById('new-user-pass').value;
-      const role     = document.getElementById('new-user-role').value;
-      const email    = document.getElementById('new-user-email').value.trim() || null;
-      const btn      = document.getElementById('create-user-btn');
-
-
-      if (!username || !pass) {
-        Badger.toast('Username and password are required.', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-
-      try {
-        const res = await fetch('/api/admin/users', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password: pass, role, email, must_reset_password: true })
-        });
-        const data = await res.json();
-
-        if (!res.ok) throw new Error(data.error || 'Something went wrong.');
-
-        Badger.toast(`User "${username}" created successfully.`, 'success');
-        document.getElementById('new-user-name').value  = '';
-        document.getElementById('new-user-pass').value  = '';
-        document.getElementById('new-user-email').value = '';
-        await loadUsers();
-      } catch (e) {
-        Badger.toast(e.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    let resetUserId = null;
-    let resetTrigger = null;
-
-    function resetPassword(id) {
-      resetUserId = id;
-      resetTrigger = document.activeElement;
-      document.getElementById('reset-password').value = '';
-      Badger.openModal('reset-modal');
-      document.getElementById('app').inert = true;
-      document.getElementById('reset-password').focus();
-    }
-
-    function closeResetModal() {
-      Badger.closeModal('reset-modal');
-      document.getElementById('app').inert = false;
-      document.getElementById('reset-password').value = '';
-      resetUserId = null;
-      if (resetTrigger?.isConnected) resetTrigger.focus();
-    }
-
-    async function submitResetPassword(event) {
-      event.preventDefault();
-      const id = resetUserId;
-      const newPass = document.getElementById('reset-password').value;
-      if (!newPass || id === null) {
-        Badger.toast('Please enter a temporary password.', 'warn');
-        return;
-      }
-      const btn = document.getElementById('reset-submit');
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        const res = await fetch(`/api/admin/users/${id}/reset-password`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ new_password: newPass })
-        });
-        if (res.ok) {
-          Badger.toast('Password reset. User will be prompted to change it on next login.', 'success');
-          if (resetUserId === id) closeResetModal();
-        } else {
-          Badger.toast((await res.json()).error || 'Reset failed.', 'error');
-        }
-      } catch (e) { Badger.toast('Network error.', 'error'); }
-      finally { btn.disabled = false; }
-    }
-
-    async function deactivateUser(id) {
-      if (!confirm('Deactivate this user? They will no longer be able to log in.')) return;
-      try {
-        const res = await fetch(`/api/admin/users/${id}/deactivate`, { method: 'POST' });
-        if (res.ok) { Badger.toast('User deactivated.', 'warn'); await loadUsers(); }
-        else Badger.toast((await res.json()).error || 'Error.', 'error');
-      } catch (e) { Badger.toast('Network error.', 'error'); }
-    }
-
-    async function reactivateUser(id) {
-      try {
-        const res = await fetch(`/api/admin/users/${id}/reactivate`, { method: 'POST' });
-        if (res.ok) { Badger.toast('User reactivated.', 'success'); await loadUsers(); }
-        else Badger.toast((await res.json()).error || 'Error.', 'error');
-      } catch (e) { Badger.toast('Network error.', 'error'); }
-    }
-
-    // Init
-    initUserManagement().catch(() => Badger.toast('Unable to load the admin page.', 'error'));
+    init().catch(() => B.toast('Unable to load the admin page.', 'error'));
   });
   </script>
 </body>

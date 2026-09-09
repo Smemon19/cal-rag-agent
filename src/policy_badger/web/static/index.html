@@ -3,8 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Policy Badger - Raymond</title>
+  <title>Ask Policy Badger — Raymond Global</title>
   <link rel="stylesheet" href="/assets/css/badger.css">
+  <style>
+    .policy-home .topbar-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .policy-home .page-title { font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
+    .policy-home .topbar-actions { flex-wrap: nowrap; }
+    .policy-home .starter-icon { color: var(--green); }
+    .policy-home .starter-top { flex: 1; }
+    .policy-home .starter-title { overflow-wrap: anywhere; }
+    .policy-home .starter-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 3.1em; overflow: hidden; }
+    .policy-home .composer-help { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 1099px) {
+      .policy-home .topbar { gap: 12px; }
+      .policy-home .topbar-title { flex-basis: 50%; }
+    }
+    @media (max-width: 679px) {
+      .policy-home .topbar-title { gap: 4px 10px; }
+      .policy-home .topbar-actions { width: 100%; justify-content: flex-end; }
+      .policy-home .topbar-actions .btn { margin-right: auto; }
+      .policy-home .composer textarea { font-size: 16px; }
+    }
+  </style>
   <script defer src="/assets/js/badger.js"></script>
 </head>
 <body class="policy-home">
@@ -12,10 +32,11 @@
     <main class="canvas" id="canvas">
       <header class="topbar">
         <button type="button" class="rail-toggle icon-btn on-light" id="rail-toggle" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"></button>
-        <div class="wordmark grow">Policy Badger<span class="sub">Raymond</span></div>
+        <div class="topbar-title grow"><span class="page-title">Ask Policy Badger</span><span class="badge ok">Policy Badger 2.0</span></div>
         <div class="topbar-actions">
           <button type="button" class="btn btn-lime" id="new-question-btn"><span data-icon="sparkle" aria-hidden="true"></span>New Question</button>
-          <a class="btn btn-dark" href="/settings"><span data-icon="settings" aria-hidden="true"></span>Settings</a>
+          <button type="button" class="icon-btn" id="bookmark-btn" aria-label="Bookmark this page" title="Bookmark this page" aria-pressed="false"><span data-icon="bookmark" aria-hidden="true"></span></button>
+          <button type="button" class="icon-btn" id="share-btn" aria-label="Share Policy Badger" title="Share Policy Badger"><span data-icon="share" aria-hidden="true"></span></button>
         </div>
       </header>
 
@@ -25,20 +46,24 @@
         <p class="lede">Find clarity in your company’s published policies. Ask a question and Policy Badger will search them for an answer, using only what those policies say.</p>
         <div class="starters">
           <button type="button" class="starter" data-question="What is the deadline for submitting timesheets?">
+            <span class="starter-icon" data-icon="clock" aria-hidden="true"></span>
             <span class="starter-top"><span class="starter-title">Timesheets &amp; Time Tracking</span><span class="starter-go" data-icon="arrowUpRight" aria-hidden="true"></span></span>
-            <span class="starter-desc">Deadlines, daily entries, and how to charge billable vs. overhead time.</span>
+            <span class="starter-desc" title="Deadlines, daily entries, and how to charge billable vs. overhead time.">Deadlines, daily entries, and how to charge billable vs. overhead time.</span>
           </button>
           <button type="button" class="starter" data-question="How do I submit an expense report?">
+            <span class="starter-icon" data-icon="doc" aria-hidden="true"></span>
             <span class="starter-top"><span class="starter-title">Expenses &amp; Reimbursement</span><span class="starter-go" data-icon="arrowUpRight" aria-hidden="true"></span></span>
-            <span class="starter-desc">Categories, receipts, approval limits, and how to submit a claim.</span>
+            <span class="starter-desc" title="Categories, receipts, approval limits, and how to submit a claim.">Categories, receipts, approval limits, and how to submit a claim.</span>
           </button>
           <button type="button" class="starter" data-question="How do I request paid time off?">
+            <span class="starter-icon" data-icon="home" aria-hidden="true"></span>
             <span class="starter-top"><span class="starter-title">Time Off &amp; Holidays</span><span class="starter-go" data-icon="arrowUpRight" aria-hidden="true"></span></span>
-            <span class="starter-desc">PTO accrual, requests, unscheduled absences, and the holiday schedule.</span>
+            <span class="starter-desc" title="PTO accrual, requests, unscheduled absences, and the holiday schedule.">PTO accrual, requests, unscheduled absences, and the holiday schedule.</span>
           </button>
           <button type="button" class="starter" data-question="Do I need approval for professional development?">
+            <span class="starter-icon" data-icon="shield" aria-hidden="true"></span>
             <span class="starter-top"><span class="starter-title">Approvals &amp; Training</span><span class="starter-go" data-icon="arrowUpRight" aria-hidden="true"></span></span>
-            <span class="starter-desc">Who signs off on what, and the rules for professional development.</span>
+            <span class="starter-desc" title="Who signs off on what, and the rules for professional development.">Who signs off on what, and the rules for professional development.</span>
           </button>
         </div>
       </section>
@@ -50,13 +75,14 @@
       <div class="composer-wrap">
         <form class="composer" id="composer">
           <div class="composer-mark" id="composer-mark" aria-hidden="true"></div>
-          <textarea id="question" rows="1" placeholder="Ask about any company policy…" maxlength="1000" aria-label="Your policy question" aria-describedby="composer-hint"></textarea>
+          <textarea id="question" rows="1" placeholder="Ask about any company policy…" maxlength="1000" aria-label="Your policy question" aria-describedby="composer-help composer-hint"></textarea>
           <div class="composer-tools">
             <button type="button" class="icon-btn on-light hidden" id="mic" aria-label="Dictate a question" aria-pressed="false"></button>
             <button type="submit" class="composer-send" id="send" aria-label="Send question" disabled></button>
           </div>
         </form>
-        <p class="composer-hint" id="composer-hint">Enter to send · Shift+Enter for a new line</p>
+        <span class="composer-help" id="composer-help">Enter to send · Shift+Enter for a new line</span>
+        <p class="composer-hint" id="composer-hint">Policy Badger can make mistakes. Confirm critical decisions with HR.</p>
       </div>
     </main>
   </div>
@@ -75,13 +101,7 @@
       const home = B.el('home');
       const toggle = B.el('rail-toggle');
       const mic = B.el('mic');
-      const folders = [
-        { label: 'Time & Attendance', spine: 'var(--mint)' },
-        { label: 'Expenses & Travel', spine: 'var(--amber)' },
-        { label: 'HR & Conduct', spine: 'var(--rose)' }
-      ];
       const headers = new Set(['Direct Answer', 'Key Details', 'Important Notes / Exceptions', 'What You Should Do']);
-      let threads = [];
       let sequence = 0;
       let pending = null;
       let recognition = null;
@@ -92,9 +112,9 @@
         node.innerHTML = icons[node.dataset.icon](16);
       });
       B.el('hero-mark').innerHTML = B.mark(52);
-      B.el('composer-mark').innerHTML = B.mark(19);
+      B.el('composer-mark').innerHTML = B.mark(32);
       toggle.innerHTML = icons.menu(19);
-      send.innerHTML = icons.arrowRight(19);
+      send.innerHTML = icons.send(19);
       mic.innerHTML = icons.mic(18);
       B.autoGrow(input);
 
@@ -104,112 +124,40 @@
       const initials = nameParts.length > 1
         ? (Array.from(nameParts[0])[0] + Array.from(nameParts[1])[0]).toUpperCase()
         : Array.from(nameParts[0] || 'You').slice(0, 2).join('').toUpperCase();
-      const railOptions = { active: 'home', user, folders, threads,
-        footer: 'Answers come only from your company’s published policies.' };
-      B.el('app').insertAdjacentHTML('afterbegin', B.renderRail(railOptions));
+      const footer = 'Answers come only from your company’s published policies.';
+      B.el('app').insertAdjacentHTML('afterbegin', B.renderRail({ active: 'home', user, footer }));
       const rail = B.el('rail');
-      rail.setAttribute('aria-label', 'Main navigation');
-      // These shared decorative affordances have no actions on this page.
-      rail.querySelectorAll('.grp-actions, .row-more').forEach(node => node.remove());
-      const logout = document.createElement('a');
-      logout.className = 'rail-item';
-      logout.href = '/logout';
-      logout.innerHTML = icons.logout(17) + '<span>Log Out</span>';
-      rail.querySelector('.rail-foot').before(logout);
-      const railClose = B.el('rail-menu');
-      railClose.classList.add('rail-toggle');
-      railClose.setAttribute('aria-label', 'Close navigation');
-      railClose.innerHTML = icons.x(17);
-      railClose.addEventListener('click', () => closeRail(true));
+      // Shared binding owns the 820px breakpoint, inert state, scrim, Escape, and Tab trap.
       B.bindRail();
-
-      const mobile = window.matchMedia('(max-width: 820px)');
-      function syncRail() {
-        const open = rail.classList.contains('open');
-        rail.inert = mobile.matches && !open;
-        B.el('canvas').inert = mobile.matches && open;
-        toggle.setAttribute('aria-expanded', String(open));
+      function closeRail() {
+        if (rail.classList.contains('open')) B.el('rail-menu').click();
       }
-      function closeRail(restoreFocus = false) {
-        rail.classList.remove('open');
-        syncRail();
-        if (restoreFocus) toggle.focus();
-      }
-      toggle.addEventListener('click', () => {
-        syncRail();
-        if (rail.classList.contains('open')) railClose.focus();
-      });
-      mobile.addEventListener('change', syncRail);
-      syncRail();
-      document.addEventListener('keydown', event => {
-        if (!mobile.matches || !rail.classList.contains('open')) return;
-        if (event.key === 'Escape') closeRail(true);
-        if (event.key === 'Tab') {
-          const focusable = Array.from(rail.querySelectorAll('a, button, [tabindex="0"]'))
-            .filter(node => node.getClientRects().length && !node.disabled);
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault(); last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault(); first.focus();
-          }
-        }
-      });
-      rail.querySelectorAll('.rail-group').forEach(group => {
-        const body = rail.querySelector('[data-for="' + group.dataset.group + '"]');
-        body.id = body.id || 'rail-' + group.dataset.group;
-        group.tabIndex = 0;
-        group.setAttribute('role', 'button');
-        group.setAttribute('aria-controls', body.id);
-        group.setAttribute('aria-expanded', 'true');
-        group.addEventListener('click', () => group.setAttribute('aria-expanded', String(!body.classList.contains('hidden'))));
-        group.addEventListener('keydown', event => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault(); group.click();
-          }
-        });
-      });
-
-      // Refresh only the list, so mobile and collapse handlers are bound once.
-      function updateThreads() {
-        const template = document.createElement('template');
-        template.innerHTML = B.renderRail({ ...railOptions, threads });
-        const list = template.content.querySelector('#rail-threads');
-        list.querySelectorAll('.row-more').forEach(node => node.remove());
-        B.el('rail-threads').replaceChildren(...list.childNodes);
-      }
-      B.el('rail-threads').addEventListener('click', event => {
-        const button = event.target.closest('[data-thread]');
-        if (!button) return;
-        closeRail();
-        const row = B.el(button.dataset.thread);
-        if (row) {
-          home.classList.add('hidden');
-          chat.classList.remove('hidden');
-          row.focus({ preventScroll: true });
-          row.scrollIntoView({ block: 'start' });
-        }
-      });
-      rail.querySelectorAll('.rail-folder').forEach((folder, index) => {
-        folder.addEventListener('click', event => {
-          event.preventDefault();
-          input.value = ['What is the policy on time and attendance?', 'What is the policy on expenses and travel?', 'What is the policy on workplace conduct?'][index];
-          input.dispatchEvent(new Event('input'));
-          closeRail(); input.focus();
-        });
-      });
       rail.querySelector('a[href="/"]').addEventListener('click', event => {
         event.preventDefault(); resetChat();
       });
-      rail.querySelector('a[href="/#chats"]').addEventListener('click', event => {
-        event.preventDefault(); closeRail();
-        if (threads.length) { chat.focus(); scrollDown(); }
-        else input.focus();
-      });
-      B.el('rail-search-btn').addEventListener('click', () => { closeRail(); input.focus(); });
       B.el('new-chat-btn').addEventListener('click', resetChat);
       B.el('new-question-btn').addEventListener('click', resetChat);
+      B.el('bookmark-btn').addEventListener('click', event => {
+        const button = event.currentTarget;
+        const bookmarked = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(bookmarked));
+        button.setAttribute('aria-label', bookmarked ? 'Remove bookmark' : 'Bookmark this page');
+        button.title = bookmarked ? 'Remove bookmark' : 'Bookmark this page';
+      });
+      B.el('share-btn').addEventListener('click', async () => {
+        if (typeof navigator.share === 'function') {
+          try {
+            await navigator.share({ title: document.title, url: location.href });
+            return;
+          } catch (error) {
+            if (error && error.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(location.href);
+          B.toast('Link copied to clipboard.');
+        } catch { B.toast('Could not share. Please copy the page URL from your address bar.', 'error'); }
+      });
 
       function updateSend() {
         send.disabled = !!pending || !input.value.trim();
@@ -221,8 +169,6 @@
         if (recognition && listening) recognition.abort();
         if (canSpeak) window.speechSynthesis.cancel();
         messages.replaceChildren();
-        threads = [];
-        updateThreads();
         home.classList.remove('hidden');
         chat.classList.add('hidden');
         input.value = '';
@@ -304,8 +250,6 @@
         row.innerHTML = '<div class="msg-avatar user" aria-hidden="true">' + B.escHtml(initials) + '</div>' +
           '<div class="msg-col"><div class="bubble">' + B.escHtml(question).replace(/\n/g, '<br>') + '</div></div>';
         messages.appendChild(row);
-        threads.unshift({ id, label: question.slice(0, 42), group: 'Today' });
-        updateThreads();
         input.value = '';
         input.dispatchEvent(new Event('input'));
         input.focus();

@@ -3,43 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign in — Policy Badger - Raymond</title>
+  <title>Sign in — Policy Badger · Raymond Global</title>
   <link rel="stylesheet" href="/assets/css/badger.css">
   <script defer src="/assets/js/badger.js"></script>
+  <style>
+    .auth-stack { width: 100%; max-width: 412px; min-width: 0; }
+    .auth-stack > .auth-brand { justify-content: center; }
+    .auth-stack .auth-card h1 { margin: 0 0 8px; }
+  </style>
 </head>
 <body>
   <main class="auth">
-    <section class="auth-card" aria-labelledby="sign-in-title">
-      <div class="auth-brand">
-        <span class="mark" id="brand-mark" aria-hidden="true"></span>
-        <div>
-          <h1>Policy Badger</h1>
-          <p class="sub">Raymond</p>
-        </div>
+    <div class="auth-stack">
+      <div class="auth-brand" role="img" aria-label="Raymond Global · Policy Badger">
+        <span id="brand-mark" aria-hidden="true">
+          <span class="lockup"><span><span class="lockup-name">Raymond Global</span><span class="lockup-sub">POLICY BADGER</span></span></span>
+        </span>
       </div>
-      <h2 id="sign-in-title">Sign in</h2>
-      <p class="lede">Enter your credentials to continue.</p>
-      <div role="alert"><!--ERROR--></div>
-      <form method="POST" action="/login">
-        <div class="field">
-          <label class="field-label" for="username">Username</label>
-          <input class="input" type="text" id="username" name="username" autocomplete="username" required autofocus>
-        </div>
-        <div class="field">
-          <label class="field-label" for="password">Password</label>
-          <div class="password-field">
-            <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
-            <button class="icon-btn on-light password-toggle hidden" type="button" aria-label="Show password" aria-controls="password" aria-pressed="false"></button>
+      <section class="auth-card" aria-labelledby="sign-in-title">
+        <h1 id="sign-in-title">Sign in</h1>
+        <p class="lede">Enter your credentials to continue.</p>
+        <div role="alert"><!--ERROR--></div>
+        <form method="POST" action="/login">
+          <div class="field">
+            <label class="field-label" for="username">Username</label>
+            <input class="input" type="text" id="username" name="username" autocomplete="username" required autofocus>
           </div>
-        </div>
-        <button class="btn btn-violet btn-block" type="submit">Sign in</button>
-      </form>
-      <div class="auth-foot">Policy Badger - Raymond</div>
-    </section>
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <div class="password-field">
+              <input class="input" type="password" id="password" name="password" autocomplete="current-password" required>
+              <button class="icon-btn on-light password-toggle hidden" type="button" aria-label="Show password" aria-controls="password" aria-pressed="false"></button>
+            </div>
+          </div>
+          <button class="btn btn-lime btn-block" type="submit">Sign in</button>
+        </form>
+        <div class="auth-foot">Policy Badger · Raymond Global</div>
+      </section>
+    </div>
   </main>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      document.getElementById('brand-mark').innerHTML = Badger.mark(22);
+      "use strict";
+      document.getElementById('brand-mark').innerHTML = Badger.lockup(36);
       const password = document.getElementById('password');
       const toggle = document.querySelector('.password-toggle');
       toggle.innerHTML = Badger.Icons.eye(18);

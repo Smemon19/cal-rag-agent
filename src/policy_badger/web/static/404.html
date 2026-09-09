@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page not found — Policy Badger - Raymond</title>
+  <title>Page not found — Policy Badger · Raymond Global</title>
   <link rel="stylesheet" href="/assets/css/badger.css">
   <script defer src="/assets/js/badger.js"></script>
+  <style>
+    .auth-stack { width: 100%; max-width: 412px; min-width: 0; }
+    .auth-stack > .auth-brand { justify-content: center; }
+    .auth-stack .auth-card h1 { margin: 0 0 8px; }
+  </style>
 </head>
 <body>
   <main class="auth">
-    <section class="auth-card" aria-labelledby="not-found-title">
-      <div class="auth-brand">
-        <span class="mark" id="brand-mark" aria-hidden="true"></span>
-        <div>
-          <h1>Policy Badger</h1>
-          <p class="sub">Raymond</p>
-        </div>
+    <div class="auth-stack">
+      <div class="auth-brand" role="img" aria-label="Raymond Global · Policy Badger">
+        <span id="brand-mark" aria-hidden="true">
+          <span class="lockup"><span><span class="lockup-name">Raymond Global</span><span class="lockup-sub">POLICY BADGER</span></span></span>
+        </span>
       </div>
-      <p class="auth-code strong">404</p>
-      <h2 id="not-found-title">Page not found</h2>
-      <p class="lede">We couldn't find that page. Return to Policy Badger to continue.</p>
-      <a class="btn btn-ghost btn-block" href="/">Back to Policy Badger</a>
-      <div class="auth-foot">Policy Badger - Raymond</div>
-    </section>
+      <section class="auth-card" aria-labelledby="not-found-title">
+        <p class="auth-code strong">404</p>
+        <h1 id="not-found-title">Page not found</h1>
+        <p class="lede">We couldn't find that page. Return to Policy Badger to continue.</p>
+        <a class="btn btn-lime btn-block" href="/">Back to Policy Badger</a>
+        <div class="auth-foot">Policy Badger · Raymond Global</div>
+      </section>
+    </div>
   </main>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
-      document.getElementById('brand-mark').innerHTML = Badger.mark(22);
+      "use strict";
+      document.getElementById('brand-mark').innerHTML = Badger.lockup(36);
     });
   </script>
 </body>
